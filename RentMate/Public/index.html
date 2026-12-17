@@ -1,0 +1,3389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RentMate — Campus Peer-to-Peer Gear Rental</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2 sm:gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2.5 cursor-pointer shrink-0" data-action="switch-tab" data-tab="explore">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md shadow-brand-600/20">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xl font-extrabold tracking-tight text-slate-900">Rent<span class="text-brand-600">Mate</span></span>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">Campus</span>
+            </div>
+            <p class="text-[11px] text-slate-500 hidden lg:block leading-none" data-i18n="tagline">Peer-to-Peer Student Gear Rental</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+          <button type="button" data-action="switch-tab" data-tab="explore" id="nav-explore" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span data-i18n="navExplore">Explore Marketplace</span>
+          </button>
+          <button type="button" data-action="switch-tab" data-tab="owner" id="nav-owner" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            <span data-i18n="navOwner">Owner Hub</span>
+            <span id="badge-owner" class="hidden px-1.5 py-0.2 text-xs rounded-full bg-amber-500 text-white font-bold">0</span>
+          </button>
+          <button type="button" data-action="switch-tab" data-tab="rentals" id="nav-rentals" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span data-i18n="navRentals">My Rentals</span>
+            <span id="badge-rentals" class="hidden px-1.5 py-0.2 text-xs rounded-full bg-brand-600 text-white font-bold">0</span>
+          </button>
+        </nav>
+
+        <!-- Right Controls: Trust Modal, Language Toggle, Auth Controls -->
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="open-info" class="hidden xl:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-brand-700 hover:bg-brand-50 border border-slate-200 transition-colors">
+            <svg class="w-4 h-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span data-i18n="navTrust">Trust & Plans</span>
+          </button>
+
+          <!-- Bilingual Toggle (EN / ID) -->
+          <div class="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 shrink-0" role="group" aria-label="Language toggle">
+            <button type="button" data-action="set-lang" data-lang="en" id="lang-en" class="px-2 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm">EN</button>
+            <button type="button" data-action="set-lang" data-lang="id" id="lang-id" class="px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-800">ID</button>
+          </div>
+
+          <!-- Logged-Out Sign In Button -->
+          <button type="button" id="btn-open-auth" data-action="open-auth" data-mode="login" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition-all">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+            <span data-i18n="signInBtn">Sign In</span>
+          </button>
+
+          <!-- Logged-In User Pill & Sign Out -->
+          <div id="user-profile-pill" class="hidden flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 shadow-sm">
+            <div id="header-avatar" class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0">RM</div>
+            <div class="hidden sm:flex flex-col max-w-[130px]">
+              <span id="header-user-name" class="text-xs font-bold text-slate-800 truncate">Student</span>
+              <span class="text-[10px] font-semibold text-emerald-600 flex items-center gap-1 leading-none">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> KTM Verified
+              </span>
+            </div>
+            <button type="button" data-action="sign-out" title="Sign Out" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" aria-label="Sign Out">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Sub-Nav Bar -->
+    <div class="md:hidden border-t border-slate-100 bg-white px-2 py-1.5 grid grid-cols-4 gap-1">
+      <button type="button" data-action="switch-tab" data-tab="explore" id="mnav-explore" class="mnav-tab flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold text-brand-600 bg-brand-50">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span data-i18n="navExploreShort">Explore</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="owner" id="mnav-owner" class="mnav-tab relative flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold text-slate-500">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span data-i18n="navOwnerShort">Owner Hub</span>
+        <span id="mbadge-owner" class="hidden absolute top-1 right-4 w-4 h-4 text-[10px] flex items-center justify-center rounded-full bg-amber-500 text-white font-bold">0</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="rentals" id="mnav-rentals" class="mnav-tab relative flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold text-slate-500">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span data-i18n="navRentalsShort">Rentals</span>
+        <span id="mbadge-rentals" class="hidden absolute top-1 right-4 w-4 h-4 text-[10px] flex items-center justify-center rounded-full bg-brand-600 text-white font-bold">0</span>
+      </button>
+      <button type="button" data-action="open-info" class="flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold text-slate-500">
+        <svg class="w-4 h-4 mb-0.5 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+        <span data-i18n="navTrustShort">Trust</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: EXPLORE MARKETPLACE                                           -->
+    <!-- ===================================================================== -->
+    <section id="view-explore" class="animate-fade-in space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-800 via-brand-700 to-teal-600 text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10 max-w-2xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-semibold">
+            <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            <span data-i18n="heroBadge">100% KTM-Verified Campus Community</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight" data-i18n="heroTitle">
+            Rent Campus Gear From Fellow Students — Save Money, Shoot & Build More.
+          </h1>
+          <p class="text-sm sm:text-base text-brand-50/90 leading-relaxed" data-i18n="heroSubtitle">
+            Need a mirrorless camera for a film project, a projector for club night, or camping gear for the weekend? Borrow safely on campus with escrow deposit protection.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" data-action="focus-search" class="px-5 py-2.5 rounded-xl bg-white text-brand-800 font-bold text-sm hover:bg-brand-50 transition-all shadow-md flex items-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span data-i18n="heroCtaBrowse">Browse Campus Gear</span>
+            </button>
+            <button type="button" data-action="open-add-item" class="px-5 py-2.5 rounded-xl bg-brand-900/40 hover:bg-brand-900/60 text-white border border-white/25 font-semibold text-sm transition-all flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+              <span data-i18n="heroCtaList">List Your Gear & Earn</span>
+            </button>
+          </div>
+        </div>
+        <!-- Decorative Cards -->
+        <div class="hidden lg:flex absolute right-8 bottom-6 top-6 items-center gap-4 opacity-95 pointer-events-none">
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 w-52 space-y-2 transform -rotate-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-bold">★ 4.9</span>
+              <span class="text-brand-100">Main Library</span>
+            </div>
+            <p class="font-bold text-sm">Sony Alpha a6400 Kit</p>
+            <p class="text-xs text-brand-100">Rp 120.000 <span class="opacity-75">/ day</span></p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 w-52 space-y-2 transform translate-y-6 rotate-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-400 text-slate-900 font-bold">KTM Verified</span>
+              <span class="text-brand-100">Student Center</span>
+            </div>
+            <p class="font-bold text-sm">JBL PartyBox Encore</p>
+            <p class="text-xs text-brand-100">Rp 110.000 <span class="opacity-75">/ day</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Control Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <!-- Keyword Search -->
+          <div class="md:col-span-5 relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="search-input" placeholder="Search cameras, laptops, tents, speakers..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm transition-all" />
+          </div>
+
+          <!-- Campus Pickup Location Filter -->
+          <div class="md:col-span-4 relative">
+            <svg class="w-4 h-4 text-brand-600 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <select id="filter-location" class="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm cursor-pointer">
+              <option value="all" data-i18n="allLocations">All Campus Pickup Locations</option>
+              <option value="Main Library">Main Library</option>
+              <option value="Engineering Building">Engineering Building</option>
+              <option value="Engineering Canteen">Engineering Canteen</option>
+              <option value="Student Center">Student Center</option>
+              <option value="Campus Cafeteria">Campus Cafeteria</option>
+              <option value="Campus Dormitory Gate">Campus Dormitory Gate</option>
+              <option value="Auditorium">Auditorium</option>
+            </select>
+          </div>
+
+          <!-- Sort Filter -->
+          <div class="md:col-span-3 relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg>
+            <select id="filter-sort" class="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm cursor-pointer">
+              <option value="promoted" data-i18n="sortPromoted">Promoted First</option>
+              <option value="price-asc" data-i18n="sortPriceLow">Lowest Price</option>
+              <option value="rating" data-i18n="sortRating">Highest Rating</option>
+              <option value="price-desc" data-i18n="sortPriceHigh">Highest Price</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1" id="category-pills">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Bottom Row: Date Range Availability Filter & Max Price Slider -->
+        <div class="pt-3 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-7 flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 shrink-0">
+              <svg class="w-4 h-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+              <span data-i18n="rentalDatesLabel">Check Dates:</span>
+            </div>
+            <input type="date" id="filter-start-date" class="w-full sm:w-auto flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none" />
+            <span class="text-slate-400 text-xs">→</span>
+            <input type="date" id="filter-end-date" class="w-full sm:w-auto flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none" />
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 shrink-0 cursor-pointer ml-1">
+              <input type="checkbox" id="filter-hide-booked" class="rounded text-brand-600 focus:ring-brand-500" />
+              <span data-i18n="hideBookedLabel">Hide booked</span>
+            </label>
+          </div>
+
+          <div class="lg:col-span-5 flex items-center gap-3">
+            <label for="filter-price" class="text-xs font-semibold text-slate-600 shrink-0">
+              <span data-i18n="maxPriceLabel">Max Price:</span>
+              <span id="filter-price-val" class="text-brand-700 font-bold ml-1">Rp 500.000/day</span>
+            </label>
+            <input type="range" id="filter-price" min="10000" max="500000" step="5000" value="500000" class="w-full accent-brand-600 cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Count & Active Filter Reset -->
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-slate-600">
+          <span data-i18n="showingText">Showing</span> <strong id="results-count" class="text-slate-900">0</strong> <span data-i18n="itemsText">campus items</span>
+        </p>
+        <button type="button" data-action="reset-filters" class="text-xs font-semibold text-brand-600 hover:text-brand-800 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span data-i18n="resetFilters">Reset Filters</span>
+        </button>
+      </div>
+
+      <!-- Empty Firestore Catalog Banner with One-Click Demo Seeder -->
+      <div id="empty-catalog-seeder" class="hidden bg-white rounded-3xl border-2 border-dashed border-brand-300 p-8 sm:p-10 text-center space-y-4 shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        </div>
+        <div class="max-w-lg mx-auto space-y-1.5">
+          <h3 class="text-lg font-extrabold text-slate-900" data-i18n="emptyCatalogTitle">Your Cloud Firestore Catalog is Empty</h3>
+          <p class="text-xs sm:text-sm text-slate-500" data-i18n="emptyCatalogDesc">
+            Populate 8 realistic campus gear items across all 5 categories into Firestore with one click so you can test searching, booking, and reviewing immediately.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button type="button" id="btn-seed-banner" data-action="seed-demo" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md shadow-brand-600/20 transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
+            <span data-i18n="seedDemoBtn">Seed Demo Catalog (8 Items)</span>
+          </button>
+          <button type="button" data-action="open-add-item" class="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-bold transition-all">
+            <span data-i18n="listNewItemBtn">List New Item</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Marketplace Grid -->
+      <div id="marketplace-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Item cards injected by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: OWNER HUB (MY LISTINGS & INCOMING REQUESTS)                   -->
+    <!-- ===================================================================== -->
+    <section id="view-owner" class="hidden animate-fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900" data-i18n="ownerTitle">Owner Hub & Gear Management</h2>
+            <span id="owner-plan-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">Free Plan</span>
+          </div>
+          <p class="text-sm text-slate-500 mt-1" id="owner-plan-quota-text">Free Plan: Up to 3 active listings & 1 promoted item.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" data-action="toggle-owner-plan" id="btn-upgrade-plan" class="px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+            <span data-i18n="upgradeProBtn">Upgrade to RentMate Pro</span>
+          </button>
+          <button type="button" data-action="open-add-item" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md shadow-brand-600/20 transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span data-i18n="listNewItemBtn">List New Item</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold" data-i18n="kpiListings">Active Listings</span>
+            <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            </div>
+          </div>
+          <p id="kpi-listings-val" class="text-2xl font-extrabold text-slate-900">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold" data-i18n="kpiPending">Pending Requests</span>
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+          </div>
+          <p id="kpi-pending-val" class="text-2xl font-extrabold text-amber-600">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold" data-i18n="kpiOngoing">Ongoing Rentals</span>
+            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            </div>
+          </div>
+          <p id="kpi-ongoing-val" class="text-2xl font-extrabold text-indigo-600">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-semibold" data-i18n="kpiEarnings">Net Completed Earnings</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+            </div>
+          </div>
+          <p id="kpi-earnings-val" class="text-xl sm:text-2xl font-extrabold text-emerald-700">Rp 0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="kpiEarningsSub">After 5% platform fee</p>
+        </div>
+      </div>
+
+      <!-- Incoming Rental Requests -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900" data-i18n="incomingRequestsTitle">Incoming Rental Requests (Manajemen Penyewaan)</h3>
+          <p class="text-xs text-slate-500" data-i18n="incomingRequestsSub">Approve requests, confirm handovers, and finalize returns with automatic date-conflict protection.</p>
+        </div>
+        <div id="owner-requests-list" class="divide-y divide-slate-100">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Manage My Listed Items -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900" data-i18n="myListingsTitle">My Listed Campus Gear</h3>
+          <p class="text-xs text-slate-500" data-i18n="myListingsSub">Edit item details & pricing, pause/resume availability, or boost visibility with Promoted badges.</p>
+        </div>
+        <div id="owner-items-grid" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: MY RENTALS & REVIEW SYSTEM                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-rentals" class="hidden animate-fade-in space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900" data-i18n="rentalsTitle">My Rentals & Transaction History</h2>
+          <p class="text-sm text-slate-500 mt-1" data-i18n="rentalsSubtitle">Track your campus bookings, escrow security deposit status, and rate completed rentals.</p>
+        </div>
+        <button type="button" data-action="switch-tab" data-tab="explore" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition-all self-start sm:self-auto flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span data-i18n="rentMoreBtn">Rent More Gear</span>
+        </button>
+      </div>
+
+      <div id="renter-bookings-list" class="space-y-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold">R</div>
+        <span class="font-bold text-slate-800 text-sm">RentMate</span>
+        <span>• <span data-i18n="footerTag">Built for Campus Communities</span></span>
+        <span id="firebase-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px]">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Firebase: rentmate-968d1</span>
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="button" data-action="open-info" class="hover:text-brand-600 font-medium" data-i18n="footerHow">Trust & Business Model</button>
+        <button type="button" data-action="seed-demo" class="text-brand-700 hover:text-brand-800 font-semibold flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          <span data-i18n="seedDemoShort">Seed Demo Catalog</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 0: FIREBASE AUTHENTICATION (SIGN IN / REGISTER / GOOGLE)        -->
+  <!-- ===================================================================== -->
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" data-modal-backdrop="modal-auth">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 my-auto animate-fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-brand-600 text-white font-extrabold text-xs flex items-center justify-center">R</div>
+          <h3 id="auth-modal-title" class="text-base font-extrabold text-slate-900" data-i18n="authTitleLogin">Sign In to RentMate Campus</h3>
+        </div>
+        <button type="button" data-action="close-modal" data-modal="modal-auth" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button type="button" id="auth-tab-login" data-action="set-auth-mode" data-mode="login" class="py-2 rounded-lg text-xs font-bold bg-white text-brand-700 shadow-sm transition-all" data-i18n="signInBtn">Sign In</button>
+          <button type="button" id="auth-tab-register" data-action="set-auth-mode" data-mode="register" class="py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition-all" data-i18n="registerBtn">Create Account</button>
+        </div>
+
+        <button type="button" data-action="google-signin" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 font-bold text-xs flex items-center justify-center gap-2.5 transition-colors shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span data-i18n="continueGoogleBtn">Continue with Google</span>
+        </button>
+
+        <div class="relative flex items-center justify-center">
+          <div class="border-t border-slate-200 w-full"></div>
+          <span class="bg-white px-3 text-[11px] font-semibold text-slate-400 uppercase" data-i18n="orEmailText">or with student email</span>
+        </div>
+
+        <form id="form-auth" class="space-y-3">
+          <div id="auth-register-fields" class="hidden space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fullNameLabel">Full Student Name *</label>
+              <input type="text" id="auth-name" maxlength="60" placeholder="e.g. Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="defaultCampusLabel">Default Campus Pickup Point</label>
+              <select id="auth-campus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+                <option value="Main Library">Main Library</option>
+                <option value="Engineering Canteen">Engineering Canteen</option>
+                <option value="Student Center">Student Center</option>
+                <option value="Campus Dormitory Gate">Campus Dormitory Gate</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email *</label>
+            <input type="email" id="auth-email" required placeholder="student@university.ac.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="passwordLabel">Password (min 6 chars) *</label>
+            <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+
+          <div id="auth-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+          <button type="submit" id="btn-auth-submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-brand-600/20 transition-all">
+            <span data-i18n="signInBtn">Sign In</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ITEM DETAIL & BOOKING MODAL                                  -->
+  <!-- ===================================================================== -->
+  <div id="modal-item-detail" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" data-modal-backdrop="modal-item-detail">
+    <div class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto animate-fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span id="detail-category-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700">Electronics</span>
+          <span id="detail-promoted-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
+            ★ Promoted
+          </span>
+        </div>
+        <button type="button" data-action="close-modal" data-modal="modal-item-detail" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500 transition-colors" aria-label="Close modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 max-h-[84vh] overflow-y-auto">
+        <!-- Left Column: Photo, Owner Info, Description, Existing Booked Dates & Reviews -->
+        <div class="lg:col-span-7 p-6 space-y-5 border-b lg:border-b-0 lg:border-r border-slate-100">
+          <div class="relative rounded-2xl overflow-hidden bg-slate-100 aspect-video">
+            <img id="detail-img" src="" alt="Item photo" class="w-full h-full object-cover" />
+            <div id="detail-status-overlay" class="hidden absolute inset-0 bg-slate-900/65 flex items-center justify-center">
+              <span class="px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-sm" data-i18n="pausedOverlayText">Paused by Owner</span>
+            </div>
+          </div>
+
+          <div>
+            <h2 id="detail-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Item Title</h2>
+            <div class="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-600">
+              <span class="flex items-center gap-1 font-bold text-amber-600">
+                ★ <span id="detail-rating">4.9</span> (<span id="detail-review-count">12</span> <span data-i18n="reviewsLabel">reviews</span>)
+              </span>
+              <span>•</span>
+              <span class="flex items-center gap-1 text-slate-700 font-medium">
+                <svg class="w-3.5 h-3.5 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span id="detail-location">Main Library</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Owner Verification Card -->
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div id="detail-owner-avatar" class="w-10 h-10 rounded-xl bg-brand-700 text-white font-bold flex items-center justify-center text-sm">DP</div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span id="detail-owner-name" class="text-sm font-bold text-slate-900">Campus Owner</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                    ✓ KTM Verified
+                  </span>
+                </div>
+                <p id="detail-owner-faculty" class="text-xs text-slate-500">Campus Peer Lender</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Existing Reserved Dates Banner -->
+          <div id="detail-booked-ranges-box" class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-1.5">
+            <h4 class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+              <span data-i18n="reservedDatesTitle">Confirmed Unavailable Dates (Approved / Ongoing):</span>
+            </h4>
+            <div id="detail-booked-ranges-list" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+          </div>
+
+          <!-- Description -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="descLabel">Description & Included Gear</h4>
+            <p id="detail-desc" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- Student Reviews List -->
+          <div class="pt-3 border-t border-slate-100 space-y-3">
+            <h4 class="text-sm font-bold text-slate-900" data-i18n="studentReviewsTitle">Student Renter Reviews</h4>
+            <div id="detail-reviews-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Booking Calculator & Guard Alerts -->
+        <div class="lg:col-span-5 p-6 bg-slate-50/70 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-baseline justify-between">
+              <div>
+                <span id="detail-price" class="text-2xl font-extrabold text-brand-700">Rp 120.000</span>
+                <span class="text-xs text-slate-500 font-medium" data-i18n="perDay">/ day</span>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600">
+                Deposit: <strong id="detail-deposit">Rp 300.000</strong>
+              </span>
+            </div>
+
+            <!-- Date Pickers -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="startDateLabel">Start Date (Inclusive)</label>
+                  <input type="date" id="book-start-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="endDateLabel">End Date (Inclusive)</label>
+                  <input type="date" id="book-end-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="pickupNoteLabel">Campus Meetup Note (Optional)</label>
+                <input type="text" id="book-note" maxlength="140" placeholder="e.g. Meet at Main Library Lobby at 10:00 AM" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-500 outline-none" />
+              </div>
+            </div>
+
+            <!-- Cost Breakdown -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5 text-xs">
+              <div class="flex justify-between text-slate-600">
+                <span><span id="calc-daily-rate">Rp 120.000</span> × <span id="calc-days">2</span> <span data-i18n="daysText">day(s)</span></span>
+                <span id="calc-rental-fee" class="font-semibold text-slate-900">Rp 240.000</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span data-i18n="serviceFeeLabel">Campus Platform Fee (5%)</span>
+                <span id="calc-service-fee" class="font-semibold text-slate-900">Rp 12.000</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span class="flex items-center gap-1">
+                  <span data-i18n="refundableDepositLabel">Refundable Security Deposit</span>
+                </span>
+                <span id="calc-deposit" class="font-semibold text-brand-700">Rp 300.000</span>
+              </div>
+              <div class="pt-2.5 border-t border-slate-100 flex justify-between items-baseline">
+                <span class="font-bold text-sm text-slate-900" data-i18n="totalPayableLabel">Total Payable</span>
+                <span id="calc-total" class="text-lg font-extrabold text-brand-700">Rp 552.000</span>
+              </div>
+            </div>
+
+            <!-- Guard Warning Box -->
+            <div id="booking-guard-alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2">
+              <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+              <span id="booking-guard-text">Cannot book this item.</span>
+            </div>
+
+            <div class="flex items-start gap-2 text-[11px] text-slate-500 bg-brand-50/70 p-3 rounded-xl border border-brand-200/70">
+              <svg class="w-4 h-4 text-brand-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+              <p data-i18n="depositEscrowNote">Your security deposit is held safely in escrow and 100% refunded upon on-time return in good condition.</p>
+            </div>
+          </div>
+
+          <button type="button" id="btn-submit-booking" data-action="submit-booking" class="w-full py-3.5 px-5 rounded-2xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold text-sm shadow-lg shadow-brand-600/25 transition-all flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-i18n="submitBookingBtn">Confirm & Pay Request</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ADD NEW ITEM (OWNER HUB)                                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-add-item" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" data-modal-backdrop="modal-add-item">
+    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto animate-fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900" data-i18n="addItemModalTitle">List New Campus Gear</h3>
+        </div>
+        <button type="button" data-action="close-modal" data-modal="modal-add-item" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500" aria-label="Close add modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="form-add-item" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="itemTitleLabel">Item Name / Model *</label>
+          <input type="text" id="new-item-title" required maxlength="80" placeholder="e.g. Sony Alpha a6400 Mirrorless Camera" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="categoryLabel">Category *</label>
+            <select id="new-item-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+              <option value="Electronics">Electronics (Elektronik)</option>
+              <option value="Hobbies">Hobbies (Hobi)</option>
+              <option value="Vehicles">Vehicles (Kendaraan)</option>
+              <option value="Event Gear">Event Gear (Peralatan Acara)</option>
+              <option value="Home & Tools">Home & Tools (Peralatan Rumah)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="pickupPointLabel">Campus Pickup Location *</label>
+            <select id="new-item-location" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+              <option value="Main Library">Main Library</option>
+              <option value="Engineering Building">Engineering Building</option>
+              <option value="Engineering Canteen">Engineering Canteen</option>
+              <option value="Student Center">Student Center</option>
+              <option value="Campus Cafeteria">Campus Cafeteria</option>
+              <option value="Campus Dormitory Gate">Campus Dormitory Gate</option>
+              <option value="Auditorium">Auditorium</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="dailyPriceLabel">Daily Rental Price (Rp, min 1.000) *</label>
+            <input type="number" id="new-item-price" required min="1000" step="1000" placeholder="75000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="depositAmountLabel">Refundable Deposit (Rp, min 0) *</label>
+            <input type="number" id="new-item-deposit" required min="0" step="5000" placeholder="200000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="itemDescInputLabel">Description & Accessories Included *</label>
+          <textarea id="new-item-desc" rows="3" required maxlength="400" placeholder="Mention condition, battery/cable accessories, and campus handover rules..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+        </div>
+
+        <!-- Photo Upload (Compressed via Canvas) or Preset Selector -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700" data-i18n="itemPhotoLabel">Item Photo (Auto-compressed Upload or Preset)</label>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl border border-dashed border-brand-400 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold flex items-center gap-2 transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span data-i18n="uploadPhotoBtn">Upload Image</span>
+              <input type="file" id="new-item-file" accept="image/*" class="hidden" />
+            </label>
+            <select id="new-item-preset" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+              <option value="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80">Preset: Mirrorless Camera</option>
+              <option value="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80">Preset: Laptop / MacBook</option>
+              <option value="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=80">Preset: Camping Tent</option>
+              <option value="https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=800&q=80">Preset: Party Speaker</option>
+              <option value="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&q=80">Preset: Acoustic Guitar</option>
+            </select>
+          </div>
+          <div class="mt-2 h-32 w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+            <img id="new-item-preview" src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80" alt="Preview" class="w-full h-full object-cover" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+            <input type="checkbox" id="new-item-promoted" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4" />
+            <span data-i18n="promoteNowCheck">Boost with 'Promoted' badge</span>
+          </label>
+          <button type="submit" id="btn-publish-new-item" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition-all">
+            <span data-i18n="publishItemBtn">Publish to Campus</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2B: EDIT EXISTING ITEM (OWNER HUB)                              -->
+  <!-- ===================================================================== -->
+  <div id="modal-edit-item" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" data-modal-backdrop="modal-edit-item">
+    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto animate-fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900" data-i18n="editItemModalTitle">Edit Rental Item</h3>
+        </div>
+        <button type="button" data-action="close-modal" data-modal="modal-edit-item" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500" aria-label="Close edit modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="form-edit-item" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="edit-item-id" />
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="itemTitleLabel">Item Name / Model *</label>
+          <input type="text" id="edit-item-title" required maxlength="80" placeholder="e.g. Sony Alpha a6400 Mirrorless Camera" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="categoryLabel">Category *</label>
+            <select id="edit-item-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+              <option value="Electronics">Electronics (Elektronik)</option>
+              <option value="Hobbies">Hobbies (Hobi)</option>
+              <option value="Vehicles">Vehicles (Kendaraan)</option>
+              <option value="Event Gear">Event Gear (Peralatan Acara)</option>
+              <option value="Home & Tools">Home & Tools (Peralatan Rumah)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="pickupPointLabel">Campus Pickup Location *</label>
+            <select id="edit-item-location" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+              <option value="Main Library">Main Library</option>
+              <option value="Engineering Building">Engineering Building</option>
+              <option value="Engineering Canteen">Engineering Canteen</option>
+              <option value="Student Center">Student Center</option>
+              <option value="Campus Cafeteria">Campus Cafeteria</option>
+              <option value="Campus Dormitory Gate">Campus Dormitory Gate</option>
+              <option value="Auditorium">Auditorium</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="dailyPriceLabel">Daily Rental Price (Rp, min 1.000) *</label>
+            <input type="number" id="edit-item-price" required min="1000" step="1000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="depositAmountLabel">Refundable Deposit (Rp, min 0) *</label>
+            <input type="number" id="edit-item-deposit" required min="0" step="5000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="itemDescInputLabel">Description & Accessories Included *</label>
+          <textarea id="edit-item-desc" rows="3" required maxlength="400" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+        </div>
+
+        <!-- Photo Replacement (Compressed via Canvas) or Preset Selector -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-slate-700" data-i18n="editPhotoLabel">Item Photo (Keep current, upload new, or pick preset)</label>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl border border-dashed border-brand-400 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold flex items-center gap-2 transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span data-i18n="replacePhotoBtn">Replace Photo</span>
+              <input type="file" id="edit-item-file" accept="image/*" class="hidden" />
+            </label>
+            <select id="edit-item-preset" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+              <option value="">Keep Current Photo</option>
+              <option value="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80">Preset: Mirrorless Camera</option>
+              <option value="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80">Preset: Laptop / MacBook</option>
+              <option value="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=80">Preset: Camping Tent</option>
+              <option value="https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=800&q=80">Preset: Party Speaker</option>
+              <option value="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&q=80">Preset: Acoustic Guitar</option>
+            </select>
+          </div>
+          <div class="mt-2 h-32 w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+            <img id="edit-item-preview" src="" alt="Edit Preview" class="w-full h-full object-cover" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+            <input type="checkbox" id="edit-item-promoted" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4" />
+            <span data-i18n="promoteNowCheck">Boost with 'Promoted' badge</span>
+          </label>
+        </div>
+
+        <!-- Price Snapshot Notice -->
+        <div class="flex items-start gap-2 text-[11px] text-slate-600 bg-amber-50/80 p-3 rounded-xl border border-amber-200">
+          <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p data-i18n="editPriceNotice">Changes apply immediately to new bookings. Any existing pending, approved, or ongoing bookings keep their locked price snapshot.</p>
+        </div>
+
+        <!-- Inline Delete Confirmation Box (No browser confirm() used) -->
+        <div id="edit-delete-confirm-box" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2.5">
+          <p class="text-xs font-bold text-rose-900" data-i18n="confirmDeletePrompt">Are you sure you want to permanently delete this listing? This cannot be undone.</p>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" data-action="cancel-delete-item" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50" data-i18n="cancelBtn">Cancel</button>
+            <button type="button" id="btn-confirm-delete-item" data-action="confirm-delete-item" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold" data-i18n="confirmDeleteBtn">Yes, Delete Permanently</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <button type="button" data-action="prompt-delete-item" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            <span data-i18n="deleteListingBtn">Delete Listing</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button type="button" data-action="close-modal" data-modal="modal-edit-item" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors" data-i18n="cancelBtn">Cancel</button>
+            <button type="submit" id="btn-save-edit-item" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md transition-all">
+              <span data-i18n="saveChangesBtn">Save Changes</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: RATING & REVIEW MODAL                                        -->
+  <!-- ===================================================================== -->
+  <div id="modal-review" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" data-modal-backdrop="modal-review">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 animate-fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <h3 class="text-lg font-extrabold text-slate-900" data-i18n="rateModalTitle">Rate Item & Owner</h3>
+        <button type="button" data-action="close-modal" data-modal="modal-review" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-review" class="p-6 space-y-4">
+        <p id="review-item-name" class="text-sm font-bold text-brand-700">Item Name</p>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-2" data-i18n="selectStarsLabel">Tap to rate your experience:</label>
+          <div class="flex items-center gap-1.5" id="star-selector">
+            <button type="button" data-action="set-stars" data-stars="1" class="star-btn text-2xl px-2 py-1 rounded-lg hover:bg-amber-50 text-amber-400">★</button>
+            <button type="button" data-action="set-stars" data-stars="2" class="star-btn text-2xl px-2 py-1 rounded-lg hover:bg-amber-50 text-amber-400">★</button>
+            <button type="button" data-action="set-stars" data-stars="3" class="star-btn text-2xl px-2 py-1 rounded-lg hover:bg-amber-50 text-amber-400">★</button>
+            <button type="button" data-action="set-stars" data-stars="4" class="star-btn text-2xl px-2 py-1 rounded-lg hover:bg-amber-50 text-amber-400">★</button>
+            <button type="button" data-action="set-stars" data-stars="5" class="star-btn text-2xl px-2 py-1 rounded-lg hover:bg-amber-50 text-amber-400">★</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="reviewCommentLabel">Your Review for Campus Students *</label>
+          <textarea id="review-comment" rows="3" required maxlength="300" placeholder="Was the gear clean and on time? Friendly owner?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+        </div>
+        <button type="submit" id="btn-submit-review" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md">
+          <span data-i18n="submitReviewBtn">Submit Review</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: TRUST & BUSINESS MODEL MODAL                                 -->
+  <!-- ===================================================================== -->
+  <div id="modal-info" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" data-modal-backdrop="modal-info">
+    <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto animate-fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          <h3 class="text-lg font-extrabold text-slate-900" data-i18n="infoModalTitle">Campus Trust & RentMate Business Model</h3>
+        </div>
+        <button type="button" data-action="close-modal" data-modal="modal-info" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700 mb-3" data-i18n="trustSectionTitle">Why Students Trust RentMate</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <h5 class="font-bold text-sm text-slate-900">1. KTM & .ac.id Verified</h5>
+              <p class="text-xs text-slate-600">Every lender and borrower verifies their Student ID Card (KTM) and university email.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <h5 class="font-bold text-sm text-slate-900">2. Escrow Deposit Protection</h5>
+              <p class="text-xs text-slate-600">Deposits protect owners against damage and are refunded immediately after return check.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <h5 class="font-bold text-sm text-slate-900">3. Overlap-Free Calendar</h5>
+              <p class="text-xs text-slate-600">Approved & ongoing dates lock automatically so two students never double-book the same gear.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700 mb-3" data-i18n="bizSectionTitle">RentMate Revenue Streams & Owner Plans</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-4 rounded-2xl border border-slate-200 space-y-1.5">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Transaction Fee</span>
+              <h5 class="font-bold text-sm text-slate-900">5% Platform Commission</h5>
+              <p class="text-xs text-slate-600">Small fee per completed rental booking to fund escrow security and campus support.</p>
+            </div>
+            <div class="p-4 rounded-2xl border-2 border-brand-500 bg-brand-50/40 space-y-1.5">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white">Subscription</span>
+              <h5 class="font-bold text-sm text-slate-900">RentMate Pro (Rp 29k/mo)</h5>
+              <p class="text-xs text-slate-600">Unlocks unlimited active listings and unlimited Promoted boosts (Free plan: max 3 listings, 1 promo).</p>
+            </div>
+            <div class="p-4 rounded-2xl border border-amber-300 bg-amber-50/40 space-y-1.5">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">Visibility Boost</span>
+              <h5 class="font-bold text-sm text-slate-900">Promoted Listings</h5>
+              <p class="text-xs text-slate-600">Owners can boost items to the top of campus search results during peak project & event weeks.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 animate-fade-in">
+    <div id="toast-icon" class="w-7 h-7 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center shrink-0 font-bold text-xs">✓</div>
+    <p id="toast-message" class="text-xs font-semibold leading-snug">Action completed</p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LIVE FIREBASE SDK v13.4.0 + WATERPROOFED APPLICATION LOGIC            -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      orderBy,
+      onSnapshot,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // Exact Firebase Project Configuration (rentmate-968d1)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAv18frhKPSuZx5CRKrdBRYDsAlnLavqh0",
+      authDomain: "rentmate-968d1.firebaseapp.com",
+      projectId: "rentmate-968d1",
+      storageBucket: "rentmate-968d1.firebasestorage.app",
+      messagingSenderId: "491069448451",
+      appId: "1:491069448451:web:4c75f488cdc3375dcac936",
+      measurementId: "G-SP7L9XYKHN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    isSupported().then((supported) => {
+      if (supported) getAnalytics(app);
+    }).catch(() => {});
+
+    // -------------------------------------------------------------------------
+    // 1. TRANSLATIONS (EN / ID)
+    // -------------------------------------------------------------------------
+    const I18N = {
+      en: {
+        tagline: "Peer-to-Peer Student Gear Rental",
+        navExplore: "Explore Marketplace",
+        navOwner: "Owner Hub",
+        navRentals: "My Rentals",
+        navTrust: "Trust & Plans",
+        navExploreShort: "Explore",
+        navOwnerShort: "Owner Hub",
+        navRentalsShort: "Rentals",
+        navTrustShort: "Trust",
+        signInBtn: "Sign In",
+        registerBtn: "Create Account",
+        authTitleLogin: "Sign In to RentMate Campus",
+        authTitleRegister: "Join RentMate Campus",
+        continueGoogleBtn: "Continue with Google",
+        orEmailText: "or with student email",
+        fullNameLabel: "Full Student Name *",
+        defaultCampusLabel: "Default Campus Pickup Point",
+        passwordLabel: "Password (min 6 chars) *",
+        heroBadge: "100% KTM-Verified Campus Community",
+        heroTitle: "Rent Campus Gear From Fellow Students — Save Money, Shoot & Build More.",
+        heroSubtitle: "Need a mirrorless camera for a film project, a projector for club night, or camping gear for the weekend? Borrow safely on campus with escrow deposit protection.",
+        heroCtaBrowse: "Browse Campus Gear",
+        heroCtaList: "List Your Gear & Earn",
+        allLocations: "All Campus Pickup Locations",
+        sortPromoted: "Promoted First",
+        sortPriceLow: "Lowest Price",
+        sortRating: "Highest Rating",
+        sortPriceHigh: "Highest Price",
+        rentalDatesLabel: "Check Dates:",
+        hideBookedLabel: "Hide booked",
+        maxPriceLabel: "Max Price:",
+        showingText: "Showing",
+        itemsText: "campus items",
+        resetFilters: "Reset Filters",
+        emptyCatalogTitle: "Your Cloud Firestore Catalog is Empty",
+        emptyCatalogDesc: "Populate 8 realistic campus gear items across all 5 categories into Firestore with one click so you can test searching, booking, and reviewing immediately.",
+        seedDemoBtn: "Seed Demo Catalog (8 Items)",
+        seedDemoShort: "Seed Demo Catalog",
+        ownerTitle: "Owner Hub & Gear Management",
+        upgradeProBtn: "Upgrade to RentMate Pro",
+        listNewItemBtn: "List New Item",
+        kpiListings: "Active Listings",
+        kpiPending: "Pending Requests",
+        kpiOngoing: "Ongoing Rentals",
+        kpiEarnings: "Net Completed Earnings",
+        kpiEarningsSub: "After 5% platform fee",
+        incomingRequestsTitle: "Incoming Rental Requests (Manajemen Penyewaan)",
+        incomingRequestsSub: "Approve requests, confirm handovers, and finalize returns with automatic date-conflict protection.",
+        myListingsTitle: "My Listed Campus Gear",
+        myListingsSub: "Edit item details & pricing, pause/resume availability, or boost visibility with Promoted badges.",
+        rentalsTitle: "My Rentals & Transaction History",
+        rentalsSubtitle: "Track your campus bookings, escrow security deposit status, and rate completed rentals.",
+        rentMoreBtn: "Rent More Gear",
+        footerTag: "Built for Campus Communities",
+        footerHow: "Trust & Business Model",
+        reviewsLabel: "reviews",
+        pausedOverlayText: "Paused by Owner",
+        reservedDatesTitle: "Confirmed Unavailable Dates (Approved / Ongoing):",
+        descLabel: "Description & Included Gear",
+        studentReviewsTitle: "Student Renter Reviews",
+        perDay: "/ day",
+        startDateLabel: "Start Date (Inclusive)",
+        endDateLabel: "End Date (Inclusive)",
+        pickupNoteLabel: "Campus Meetup Note (Optional)",
+        daysText: "day(s)",
+        serviceFeeLabel: "Campus Platform Fee (5%)",
+        refundableDepositLabel: "Refundable Security Deposit",
+        totalPayableLabel: "Total Payable",
+        depositEscrowNote: "Your security deposit is held safely in escrow and 100% refunded upon on-time return in good condition.",
+        submitBookingBtn: "Confirm & Pay Request",
+        addItemModalTitle: "List New Campus Gear",
+        itemTitleLabel: "Item Name / Model *",
+        categoryLabel: "Category *",
+        pickupPointLabel: "Campus Pickup Location *",
+        dailyPriceLabel: "Daily Rental Price (Rp, min 1.000) *",
+        depositAmountLabel: "Refundable Deposit (Rp, min 0) *",
+        itemDescInputLabel: "Description & Accessories Included *",
+        itemPhotoLabel: "Item Photo (Auto-compressed Upload or Preset)",
+        uploadPhotoBtn: "Upload Image",
+        promoteNowCheck: "Boost with 'Promoted' badge",
+        publishItemBtn: "Publish to Campus",
+        editItemModalTitle: "Edit Rental Item",
+        editPhotoLabel: "Item Photo (Keep current, upload new, or pick preset)",
+        replacePhotoBtn: "Replace Photo",
+        editPriceNotice: "Changes apply immediately to new bookings. Any existing pending, approved, or ongoing bookings keep their locked price snapshot.",
+        deleteListingBtn: "Delete Listing",
+        confirmDeletePrompt: "Are you sure you want to permanently delete this listing? This cannot be undone.",
+        confirmDeleteBtn: "Yes, Delete Permanently",
+        cancelBtn: "Cancel",
+        saveChangesBtn: "Save Changes",
+        editBtnShort: "Edit",
+        rateModalTitle: "Rate Item & Owner",
+        selectStarsLabel: "Tap to rate your experience:",
+        reviewCommentLabel: "Your Review for Campus Students *",
+        submitReviewBtn: "Submit Review",
+        infoModalTitle: "Campus Trust & RentMate Business Model",
+        trustSectionTitle: "Why Students Trust RentMate",
+        bizSectionTitle: "RentMate Revenue Streams & Owner Plans",
+        catAll: "All Gear",
+        catElectronics: "Electronics",
+        catHobbies: "Hobbies",
+        catVehicles: "Vehicles",
+        catEvent: "Event Gear",
+        catHome: "Home & Tools",
+        rentNowBtn: "View & Book",
+        unavailableBadge: "Paused",
+        availableBadge: "Available"
+      },
+      id: {
+        tagline: "Platform Sewa Barang Antar Mahasiswa",
+        navExplore: "Jelajahi",
+        navOwner: "Dashboard Pemilik",
+        navRentals: "Sewaan Saya",
+        navTrust: "Keamanan & Paket",
+        navExploreShort: "Jelajahi",
+        navOwnerShort: "Pemilik",
+        navRentalsShort: "Sewaan",
+        navTrustShort: "Info",
+        signInBtn: "Masuk",
+        registerBtn: "Daftar Akun",
+        authTitleLogin: "Masuk ke RentMate Kampus",
+        authTitleRegister: "Daftar Akun RentMate",
+        continueGoogleBtn: "Lanjutkan dengan Google",
+        orEmailText: "atau dengan email mahasiswa",
+        fullNameLabel: "Nama Lengkap Mahasiswa *",
+        defaultCampusLabel: "Titik Temu Kampus Utama",
+        passwordLabel: "Kata Sandi (min 6 karakter) *",
+        heroBadge: "100% Komunitas Kampus Terverifikasi KTM",
+        heroTitle: "Sewa Barang Kampus dari Sesama Mahasiswa — Hemat Biaya, Maksimal Berkarya.",
+        heroSubtitle: "Butuh kamera mirrorless untuk tugas video, proyektor untuk acara UKM, atau alat camping akhir pekan? Sewa aman di kampus dengan jaminan deposit.",
+        heroCtaBrowse: "Cari Barang Kampus",
+        heroCtaList: "Sewakan Barangmu",
+        allLocations: "Semua Lokasi COD Kampus",
+        sortPromoted: "Dipromosikan Dahulu",
+        sortPriceLow: "Harga Terendah",
+        sortRating: "Rating Tertinggi",
+        sortPriceHigh: "Harga Tertinggi",
+        rentalDatesLabel: "Cek Tanggal:",
+        hideBookedLabel: "Sembunyikan terbooking",
+        maxPriceLabel: "Harga Maks:",
+        showingText: "Menampilkan",
+        itemsText: "barang kampus",
+        resetFilters: "Reset Filter",
+        emptyCatalogTitle: "Katalog Cloud Firestore Masih Kosong",
+        emptyCatalogDesc: "Isi 8 barang kampus dari 5 kategori ke Firestore dengan satu klik agar kamu bisa langsung mencoba pencarian, booking, dan ulasan.",
+        seedDemoBtn: "Isi Katalog Demo (8 Barang)",
+        seedDemoShort: "Isi Katalog Demo",
+        ownerTitle: "Dashboard Pemilik & Manajemen Barang",
+        upgradeProBtn: "Upgrade ke RentMate Pro",
+        listNewItemBtn: "Tambah Barang",
+        kpiListings: "Barang Aktif",
+        kpiPending: "Permintaan Baru",
+        kpiOngoing: "Sedang Disewa",
+        kpiEarnings: "Pendapatan Bersih Selesai",
+        kpiEarningsSub: "Setelah komisi platform 5%",
+        incomingRequestsTitle: "Permintaan Sewa Masuk (Manajemen Penyewaan)",
+        incomingRequestsSub: "Setujui permintaan, konfirmasi serah-terima, dan selesaikan pengembalian dengan proteksi bentrok tanggal.",
+        myListingsTitle: "Barang Saya yang Disewakan",
+        myListingsSub: "Edit nama & harga sewa, jeda/aktifkan ketersediaan, atau tingkatkan visibilitas dengan fitur Promosi.",
+        rentalsTitle: "Sewaan Saya & Riwayat Transaksi",
+        rentalsSubtitle: "Pantau status booking kampus, status deposit jaminan, dan beri ulasan setelah selesai.",
+        rentMoreBtn: "Cari Barang Lain",
+        footerTag: "Dibuat untuk Komunitas Mahasiswa",
+        footerHow: "Keamanan & Model Bisnis",
+        reviewsLabel: "ulasan",
+        pausedOverlayText: "Dijeda Pemilik",
+        reservedDatesTitle: "Tanggal Tidak Tersedia (Disetujui / Berjalan):",
+        descLabel: "Deskripsi & Kelengkapan",
+        studentReviewsTitle: "Ulasan Penyewa Mahasiswa",
+        perDay: "/ hari",
+        startDateLabel: "Tanggal Mulai (Inklusif)",
+        endDateLabel: "Tanggal Selesai (Inklusif)",
+        pickupNoteLabel: "Catatan Titik Temu Kampus (Opsional)",
+        daysText: "hari",
+        serviceFeeLabel: "Biaya Layanan Kampus (5%)",
+        refundableDepositLabel: "Deposit Jaminan (Dikembalikan)",
+        totalPayableLabel: "Total Pembayaran",
+        depositEscrowNote: "Deposit disimpan aman oleh sistem dan dikembalikan 100% setelah barang kembali dalam kondisi baik.",
+        submitBookingBtn: "Konfirmasi & Ajukan Sewa",
+        addItemModalTitle: "Tambah Barang Sewaan Baru",
+        itemTitleLabel: "Nama / Tipe Barang *",
+        categoryLabel: "Kategori *",
+        pickupPointLabel: "Lokasi Serah-Terima Kampus *",
+        dailyPriceLabel: "Harga Sewa per Hari (Rp, min 1.000) *",
+        depositAmountLabel: "Deposit Jaminan (Rp, min 0) *",
+        itemDescInputLabel: "Deskripsi & Kelengkapan Barang *",
+        itemPhotoLabel: "Foto Barang (Otomatis dikompres atau Contoh)",
+        uploadPhotoBtn: "Upload Foto",
+        promoteNowCheck: "Tampilkan lencana 'Promoted'",
+        publishItemBtn: "Tayangkan di Kampus",
+        editItemModalTitle: "Edit Barang Sewaan",
+        editPhotoLabel: "Foto Barang (Pertahankan, ganti foto, atau pilih contoh)",
+        replacePhotoBtn: "Ganti Foto",
+        editPriceNotice: "Perubahan langsung berlaku untuk booking baru. Booking yang sedang menunggu, disetujui, atau berjalan tetap memakai harga yang terkunci saat pemesanan.",
+        deleteListingBtn: "Hapus Barang",
+        confirmDeletePrompt: "Yakin ingin menghapus barang ini secara permanen? Tindakan ini tidak dapat dibatalkan.",
+        confirmDeleteBtn: "Ya, Hapus Permanen",
+        cancelBtn: "Batal",
+        saveChangesBtn: "Simpan Perubahan",
+        editBtnShort: "Edit",
+        rateModalTitle: "Beri Rating Barang & Pemilik",
+        selectStarsLabel: "Pilih bintang penilaian:",
+        reviewCommentLabel: "Ulasan untuk Mahasiswa Lain *",
+        submitReviewBtn: "Kirim Ulasan",
+        infoModalTitle: "Kepercayaan Kampus & Model Bisnis RentMate",
+        trustSectionTitle: "Mengapa Mahasiswa Percaya RentMate",
+        bizSectionTitle: "Sumber Pendapatan & Paket Pemilik",
+        catAll: "Semua",
+        catElectronics: "Elektronik",
+        catHobbies: "Hobi",
+        catVehicles: "Kendaraan",
+        catEvent: "Peralatan Acara",
+        catHome: "Peralatan Rumah",
+        rentNowBtn: "Lihat & Sewa",
+        unavailableBadge: "Dijeda",
+        availableBadge: "Tersedia"
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. APPLICATION STATE & REAL-TIME FIRESTORE COLLECTIONS
+    // -------------------------------------------------------------------------
+    let lang = localStorage.getItem("rentmate_lang") || "en";
+    let currentUser = null;
+    let currentUserProfile = null;
+    let items = [];
+    let activeBlockingBookings = [];
+    let myRenterBookings = [];
+    let myOwnerBookings = [];
+    let allReviews = [];
+
+    let selectedCategory = "All";
+    let activeItemId = null;
+    let activeReviewBookingId = null;
+    let selectedReviewStars = 5;
+    let uploadedImageDataUrl = null;
+    let editImageDataUrl = null;
+    let editCurrentImageFallback = null;
+    let authMode = "login";
+    let pendingActionAfterAuth = null;
+
+    let unsubUserDoc = null;
+    let unsubRenterBookings = null;
+    let unsubOwnerBookings = null;
+
+    // -------------------------------------------------------------------------
+    // 3. DATE MATH, FORMATTING & SANITIZATION HELPERS
+    // -------------------------------------------------------------------------
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function toLocalYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalMidnight(ymdStr) {
+      if (!ymdStr || typeof ymdStr !== "string") return null;
+      const parts = ymdStr.split("-").map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0);
+    }
+
+    function getTodayYMD() {
+      return toLocalYMD(new Date());
+    }
+
+    function addDaysToYMD(ymdStr, offsetDays) {
+      const dt = parseLocalMidnight(ymdStr) || new Date();
+      dt.setDate(dt.getDate() + offsetDays);
+      return toLocalYMD(dt);
+    }
+
+    function calculateInclusiveDays(startYMD, endYMD) {
+      const s = parseLocalMidnight(startYMD);
+      const e = parseLocalMidnight(endYMD);
+      if (!s || !e || e < s) return 0;
+      return Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
+    }
+
+    function rangesOverlap(startA, endA, startB, endB) {
+      return startA <= endB && endA >= startB;
+    }
+
+    function getBlockingBookings(itemId, excludeBookingId = null) {
+      return activeBlockingBookings.filter(b =>
+        b.itemId === itemId &&
+        b.id !== excludeBookingId &&
+        (b.status === "APPROVED" || b.status === "ONGOING")
+      );
+    }
+
+    function hasDateConflict(itemId, startYMD, endYMD, excludeBookingId = null) {
+      if (!startYMD || !endYMD || endYMD < startYMD) return true;
+      return getBlockingBookings(itemId, excludeBookingId).some(b =>
+        rangesOverlap(startYMD, endYMD, b.startDate, b.endDate)
+      );
+    }
+
+    function formatRp(amount) {
+      return "Rp " + Math.round(Number(amount) || 0).toLocaleString("id-ID");
+    }
+
+    function getInitials(name) {
+      if (!name) return "RM";
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById("toast");
+      const iconBox = document.getElementById("toast-icon");
+      document.getElementById("toast-message").textContent = msg;
+      if (isError) {
+        iconBox.className = "w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 font-bold text-xs";
+        iconBox.textContent = "!";
+      } else {
+        iconBox.className = "w-7 h-7 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center shrink-0 font-bold text-xs";
+        iconBox.textContent = "✓";
+      }
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 4200);
+    }
+
+    function handleFirestoreError(err, contextMsg = "") {
+      console.error("Firestore error:", err);
+      const pill = document.getElementById("firebase-status-pill");
+      if (err && err.code === "permission-denied") {
+        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold text-[11px]";
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Check Firestore Rules</span>`;
+        showToast(lang === "en"
+          ? "Firestore permission denied. Verify your published rules in Firebase Console → Firestore → Rules."
+          : "Izin Firestore ditolak. Periksa aturan yang dipublikasikan di Firebase Console → Firestore → Rules.", true);
+      } else {
+        showToast(`${contextMsg ? contextMsg + ": " : ""}${err.message || "Firebase operation failed"}`, true);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. FIREBASE AUTHENTICATION & USER PROFILE BOOTSTRAP
+    // -------------------------------------------------------------------------
+    async function ensureUserProfile(firebaseUser, customName = null, customCampus = "Main Library") {
+      const userRef = doc(db, "users", firebaseUser.uid);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        const displayName = customName || firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split("@")[0] : "Campus Student");
+        const newProfile = {
+          uid: firebaseUser.uid,
+          name: displayName,
+          email: firebaseUser.email || "",
+          campusPoint: customCampus || "Main Library",
+          isVerifiedStudent: true,
+          proPlan: false,
+          ratingAvg: 5.0,
+          ratingCount: 0,
+          createdAt: serverTimestamp()
+        };
+        await setDoc(userRef, newProfile);
+        return newProfile;
+      }
+      return snap.data();
+    }
+
+    function openAuthModal(mode = "login") {
+      setAuthMode(mode);
+      document.getElementById("auth-error-box").classList.add("hidden");
+      document.getElementById("modal-auth").classList.remove("hidden");
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const loginTab = document.getElementById("auth-tab-login");
+      const regTab = document.getElementById("auth-tab-register");
+      const regFields = document.getElementById("auth-register-fields");
+      const titleEl = document.getElementById("auth-modal-title");
+      const submitBtn = document.getElementById("btn-auth-submit");
+
+      if (mode === "register") {
+        loginTab.className = "py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition-all";
+        regTab.className = "py-2 rounded-lg text-xs font-bold bg-white text-brand-700 shadow-sm transition-all";
+        regFields.classList.remove("hidden");
+        document.getElementById("auth-name").required = true;
+        titleEl.textContent = I18N[lang].authTitleRegister;
+        submitBtn.textContent = I18N[lang].registerBtn;
+      } else {
+        loginTab.className = "py-2 rounded-lg text-xs font-bold bg-white text-brand-700 shadow-sm transition-all";
+        regTab.className = "py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition-all";
+        regFields.classList.add("hidden");
+        document.getElementById("auth-name").required = false;
+        titleEl.textContent = I18N[lang].authTitleLogin;
+        submitBtn.textContent = I18N[lang].signInBtn;
+      }
+    }
+
+    async function handleEmailAuth(event) {
+      event.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const errBox = document.getElementById("auth-error-box");
+      const submitBtn = document.getElementById("btn-auth-submit");
+
+      errBox.classList.add("hidden");
+      submitBtn.disabled = true;
+
+      try {
+        if (authMode === "register") {
+          const name = document.getElementById("auth-name").value.trim() || email.split("@")[0];
+          const campusPoint = document.getElementById("auth-campus").value;
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(cred.user, { displayName: name });
+          await ensureUserProfile(cred.user, name, campusPoint);
+          showToast(lang === "en" ? `Welcome to RentMate, ${name}!` : `Selamat datang di RentMate, ${name}!`);
+        } else {
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          await ensureUserProfile(cred.user);
+          showToast(lang === "en" ? "Signed in successfully!" : "Berhasil masuk!");
+        }
+        closeModal("modal-auth");
+        if (typeof pendingActionAfterAuth === "function") {
+          const fn = pendingActionAfterAuth;
+          pendingActionAfterAuth = null;
+          fn();
+        }
+      } catch (err) {
+        console.error("Auth error:", err);
+        let msg = err.message || "Authentication failed.";
+        if (err.code === "auth/operation-not-allowed") {
+          msg = "Enable Email/Password sign-in in Firebase Console → Authentication → Sign-in method.";
+        } else if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
+          msg = lang === "en" ? "Invalid email or password." : "Email atau kata sandi salah.";
+        } else if (err.code === "auth/email-already-in-use") {
+          msg = lang === "en" ? "This email is already registered. Please sign in." : "Email ini sudah terdaftar. Silakan masuk.";
+        }
+        errBox.textContent = msg;
+        errBox.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function handleGoogleSignIn() {
+      const errBox = document.getElementById("auth-error-box");
+      errBox.classList.add("hidden");
+      try {
+        const provider = new GoogleAuthProvider();
+        const cred = await signInWithPopup(auth, provider);
+        await ensureUserProfile(cred.user);
+        closeModal("modal-auth");
+        showToast(lang === "en" ? `Signed in as ${cred.user.displayName || "Student"}!` : "Berhasil masuk dengan Google!");
+        if (typeof pendingActionAfterAuth === "function") {
+          const fn = pendingActionAfterAuth;
+          pendingActionAfterAuth = null;
+          fn();
+        }
+      } catch (err) {
+        console.error("Google sign-in error:", err);
+        let msg = err.message || "Google sign-in failed.";
+        if (err.code === "auth/operation-not-allowed") {
+          msg = "Enable Google provider in Firebase Console → Authentication → Sign-in method.";
+        } else if (err.code === "auth/unauthorized-domain") {
+          msg = "Add this domain to Firebase Console → Authentication → Settings → Authorized domains.";
+        }
+        errBox.textContent = msg;
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    async function handleSignOut() {
+      try {
+        await signOut(auth);
+        switchTab("explore");
+        showToast(lang === "en" ? "Signed out." : "Berhasil keluar.");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    // Auth State Observer & User-Scoped Firestore Listeners
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+
+      if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
+      if (unsubRenterBookings) { unsubRenterBookings(); unsubRenterBookings = null; }
+      if (unsubOwnerBookings) { unsubOwnerBookings(); unsubOwnerBookings = null; }
+
+      const signInBtn = document.getElementById("btn-open-auth");
+      const userPill = document.getElementById("user-profile-pill");
+
+      if (user) {
+        signInBtn.classList.add("hidden");
+        userPill.classList.remove("hidden");
+        const fallbackName = user.displayName || (user.email ? user.email.split("@")[0] : "Student");
+        document.getElementById("header-avatar").textContent = getInitials(fallbackName);
+        document.getElementById("header-user-name").textContent = fallbackName;
+
+        try {
+          await ensureUserProfile(user);
+        } catch (e) {
+          handleFirestoreError(e);
+        }
+
+        unsubUserDoc = onSnapshot(doc(db, "users", user.uid), (snap) => {
+          if (snap.exists()) {
+            currentUserProfile = snap.data();
+            const name = currentUserProfile.name || fallbackName;
+            document.getElementById("header-avatar").textContent = getInitials(name);
+            document.getElementById("header-user-name").textContent = name;
+            renderOwnerDashboard();
+          }
+        }, (err) => handleFirestoreError(err));
+
+        const qRenter = query(collection(db, "bookings"), where("renterId", "==", user.uid));
+        unsubRenterBookings = onSnapshot(qRenter, (snap) => {
+          myRenterBookings = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          renderRentalsView();
+          updateBadges();
+        }, (err) => handleFirestoreError(err));
+
+        const qOwner = query(collection(db, "bookings"), where("ownerId", "==", user.uid));
+        unsubOwnerBookings = onSnapshot(qOwner, (snap) => {
+          myOwnerBookings = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          renderOwnerDashboard();
+          updateBadges();
+        }, (err) => handleFirestoreError(err));
+
+        renderAll();
+      } else {
+        currentUserProfile = null;
+        myRenterBookings = [];
+        myOwnerBookings = [];
+        signInBtn.classList.remove("hidden");
+        userPill.classList.add("hidden");
+        renderAll();
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 5. GLOBAL REAL-TIME FIRESTORE LISTENERS (ITEMS, BLOCKING BOOKINGS, REVIEWS)
+    // -------------------------------------------------------------------------
+    function startGlobalListeners() {
+      onSnapshot(collection(db, "items"), (snap) => {
+        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const emptyBanner = document.getElementById("empty-catalog-seeder");
+        if (items.length === 0) {
+          emptyBanner.classList.remove("hidden");
+        } else {
+          emptyBanner.classList.add("hidden");
+        }
+        renderAll();
+        if (activeItemId && !document.getElementById("modal-item-detail").classList.contains("hidden")) {
+          refreshBookingModalState();
+        }
+      }, (err) => handleFirestoreError(err));
+
+      const qBlocking = query(collection(db, "bookings"), where("status", "in", ["APPROVED", "ONGOING"]));
+      onSnapshot(qBlocking, (snap) => {
+        activeBlockingBookings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderMarketplace();
+        if (activeItemId && !document.getElementById("modal-item-detail").classList.contains("hidden")) {
+          refreshBookingModalState();
+        }
+      }, (err) => handleFirestoreError(err));
+
+      onSnapshot(collection(db, "reviews"), (snap) => {
+        allReviews = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        if (activeItemId && !document.getElementById("modal-item-detail").classList.contains("hidden")) {
+          refreshBookingModalState();
+        }
+      }, (err) => handleFirestoreError(err));
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. ONE-CLICK DEMO CATALOG SEEDER (8 ITEMS ACROSS 5 CATEGORIES)
+    // -------------------------------------------------------------------------
+    async function seedDemoCatalog() {
+      if (!currentUser) {
+        pendingActionAfterAuth = () => seedDemoCatalog();
+        openAuthModal("login");
+        showToast(lang === "en" ? "Please sign in first to seed demo items." : "Silakan masuk terlebih dahulu untuk mengisi katalog demo.", true);
+        return;
+      }
+
+      const demoItems = [
+        {
+          ownerId: "demo-owner-nadia",
+          ownerName: "Nadia Putri (Film & TV '22)",
+          isDemo: true,
+          title: "Sony Alpha a6400 Mirrorless Camera + 16-50mm Lens",
+          category: "Electronics",
+          dailyPrice: 120000,
+          deposit: 300000,
+          campusPoint: "Main Library",
+          promoted: true,
+          available: true,
+          ratingAvg: 4.9,
+          ratingCount: 14,
+          imageData: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80",
+          description: "4K video & fast eye-autofocus mirrorless camera. Perfect for film assignments, campus event coverage, and YouTube projects. Includes 2 batteries, 64GB SD card, charger, and sling bag."
+        },
+        {
+          ownerId: "demo-owner-bagas",
+          ownerName: "Bagas Pratama (Informatics '23)",
+          isDemo: true,
+          title: "Epson EB-E01 Portable HD Projector + HDMI Cable",
+          category: "Electronics",
+          dailyPrice: 75000,
+          deposit: 200000,
+          campusPoint: "Student Center",
+          promoted: false,
+          available: true,
+          ratingAvg: 4.8,
+          ratingCount: 11,
+          imageData: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=800&q=80",
+          description: "3300 lumens bright XGA projector, clearly visible even in semi-lit classrooms or dorm movie nights. Comes with 3m HDMI cable, power cord, remote, and carrying case."
+        },
+        {
+          ownerId: "demo-owner-nadia",
+          ownerName: "Nadia Putri (Film & TV '22)",
+          isDemo: true,
+          title: "ASUS ROG Zephyrus G14 Video Editing Laptop",
+          category: "Electronics",
+          dailyPrice: 150000,
+          deposit: 500000,
+          campusPoint: "Main Library",
+          promoted: true,
+          available: true,
+          ratingAvg: 5.0,
+          ratingCount: 9,
+          imageData: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=800&q=80",
+          description: "Ryzen 9, RTX 4060, 16GB RAM, 1TB NVMe SSD. Renders Premiere Pro, Blender 3D, and AutoCAD projects in minutes. Includes 180W charger and protective sleeve."
+        },
+        {
+          ownerId: "demo-owner-bagas",
+          ownerName: "Bagas Pratama (Informatics '23)",
+          isDemo: true,
+          title: "Eiger 4-Person Waterproof Camping Tent + Sleeping Mat",
+          category: "Hobbies",
+          dailyPrice: 60000,
+          deposit: 150000,
+          campusPoint: "Campus Dormitory Gate",
+          promoted: false,
+          available: true,
+          ratingAvg: 4.8,
+          ratingCount: 19,
+          imageData: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=80",
+          description: "Double-layer waterproof dome tent (3000mm PU coating) with aluminum poles. Includes 2 aluminum foil sleeping mats and tent pegs. Cleaned & dried after every trip."
+        },
+        {
+          ownerId: "demo-owner-nadia",
+          ownerName: "Nadia Putri (Film & TV '22)",
+          isDemo: true,
+          title: "Yamaha F310 Acoustic Guitar + Capo & Gig Bag",
+          category: "Hobbies",
+          dailyPrice: 35000,
+          deposit: 100000,
+          campusPoint: "Campus Dormitory Gate",
+          promoted: false,
+          available: true,
+          ratingAvg: 4.9,
+          ratingCount: 15,
+          imageData: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&q=80",
+          description: "Warm-sounding spruce top acoustic guitar with fresh Elixir strings, low action for easy playability, metal capo, 3 picks, and padded backpack gig bag."
+        },
+        {
+          ownerId: "demo-owner-bagas",
+          ownerName: "Bagas Pratama (Informatics '23)",
+          isDemo: true,
+          title: "Xiaomi Electric Scooter 4 Lite",
+          category: "Vehicles",
+          dailyPrice: 90000,
+          deposit: 250000,
+          campusPoint: "Engineering Canteen",
+          promoted: false,
+          available: true,
+          ratingAvg: 4.7,
+          ratingCount: 8,
+          imageData: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80",
+          description: "20km range per full charge, 25km/h top speed, foldable design. Super convenient for commuting between distant campus faculties. Includes charger and cable lock."
+        },
+        {
+          ownerId: "demo-owner-nadia",
+          ownerName: "Nadia Putri (Film & TV '22)",
+          isDemo: true,
+          title: "JBL PartyBox Encore + 2 Wireless Microphones",
+          category: "Event Gear",
+          dailyPrice: 110000,
+          deposit: 250000,
+          campusPoint: "Student Center",
+          promoted: true,
+          available: true,
+          ratingAvg: 4.9,
+          ratingCount: 22,
+          imageData: "https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=800&q=80",
+          description: "100W powerful JBL Original Pro Sound with dynamic lightshow and 2 digital wireless mics. Ideal for student organization events, acoustic gigs, and campus booths."
+        },
+        {
+          ownerId: "demo-owner-bagas",
+          ownerName: "Bagas Pratama (Informatics '23)",
+          isDemo: true,
+          title: "Bosch Cordless Drill & Complete Bit Set",
+          category: "Home & Tools",
+          dailyPrice: 40000,
+          deposit: 100000,
+          campusPoint: "Engineering Canteen",
+          promoted: false,
+          available: true,
+          ratingAvg: 4.8,
+          ratingCount: 7,
+          imageData: "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=800&q=80",
+          description: "12V cordless impact drill/driver with 2 rechargeable batteries and 30-piece wood/metal/masonry drill & screwdriver bit set. Great for dorm shelving or exhibition booths."
+        }
+      ];
+
+      try {
+        showToast(lang === "en" ? "Seeding 8 campus items into Firestore..." : "Mengisi 8 barang kampus ke Firestore...");
+        for (const item of demoItems) {
+          await addDoc(collection(db, "items"), {
+            ...item,
+            createdAt: serverTimestamp()
+          });
+        }
+        showToast(lang === "en" ? "8 demo items added to Firestore!" : "8 barang demo berhasil ditambahkan ke Firestore!");
+      } catch (err) {
+        handleFirestoreError(err, "Seed failed");
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. LANGUAGE & NAVIGATION
+    // -------------------------------------------------------------------------
+    function setLanguage(newLang) {
+      lang = newLang;
+      localStorage.setItem("rentmate_lang", lang);
+
+      document.getElementById("lang-en").className = lang === "en"
+        ? "px-2 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm"
+        : "px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-800";
+      document.getElementById("lang-id").className = lang === "id"
+        ? "px-2 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm"
+        : "px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-800";
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang][key]) {
+          el.textContent = I18N[lang][key];
+        }
+      });
+
+      document.getElementById("search-input").placeholder = lang === "en"
+        ? "Search cameras, laptops, tents, speakers..."
+        : "Cari kamera, laptop, tenda, speaker...";
+
+      renderCategoryPills();
+      renderAll();
+      if (activeItemId && !document.getElementById("modal-item-detail").classList.contains("hidden")) {
+        refreshBookingModalState();
+      }
+    }
+
+    function toggleLanguage() {
+      setLanguage(lang === "en" ? "id" : "en");
+    }
+
+    function switchTab(tabName) {
+      if ((tabName === "owner" || tabName === "rentals") && !currentUser) {
+        pendingActionAfterAuth = () => switchTab(tabName);
+        openAuthModal("login");
+        showToast(lang === "en" ? "Please sign in with your student account first." : "Silakan masuk dengan akun mahasiswa terlebih dahulu.", true);
+        return;
+      }
+
+      ["explore", "owner", "rentals"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add("hidden");
+
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) {
+          navBtn.className = t === tabName
+            ? "nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm"
+            : "nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+        }
+
+        const mnavBtn = document.getElementById(`mnav-${t}`);
+        if (mnavBtn) {
+          mnavBtn.className = t === tabName
+            ? "mnav-tab relative flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold text-brand-600 bg-brand-50"
+            : "mnav-tab relative flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold text-slate-500";
+        }
+      });
+
+      document.getElementById(`view-${tabName}`).classList.remove("hidden");
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateBadges() {
+      const activeRentalsCount = myRenterBookings.filter(b => ["PENDING", "APPROVED", "ONGOING", "RETURNED"].includes(b.status)).length;
+      const pendingOwnerCount = myOwnerBookings.filter(b => b.status === "PENDING").length;
+
+      const bRent = document.getElementById("badge-rentals");
+      const mbRent = document.getElementById("mbadge-rentals");
+      if (activeRentalsCount > 0) {
+        bRent.textContent = activeRentalsCount;
+        bRent.classList.remove("hidden");
+        mbRent.textContent = activeRentalsCount;
+        mbRent.classList.remove("hidden");
+      } else {
+        bRent.classList.add("hidden");
+        mbRent.classList.add("hidden");
+      }
+
+      const bOwn = document.getElementById("badge-owner");
+      const mbOwn = document.getElementById("mbadge-owner");
+      if (pendingOwnerCount > 0) {
+        bOwn.textContent = pendingOwnerCount;
+        bOwn.classList.remove("hidden");
+        mbOwn.textContent = pendingOwnerCount;
+        mbOwn.classList.remove("hidden");
+      } else {
+        bOwn.classList.add("hidden");
+        mbOwn.classList.add("hidden");
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. EXPLORE MARKETPLACE & FILTERING
+    // -------------------------------------------------------------------------
+    function renderCategoryPills() {
+      const categories = [
+        { id: "All", label: I18N[lang].catAll },
+        { id: "Electronics", label: I18N[lang].catElectronics },
+        { id: "Hobbies", label: I18N[lang].catHobbies },
+        { id: "Vehicles", label: I18N[lang].catVehicles },
+        { id: "Event Gear", label: I18N[lang].catEvent },
+        { id: "Home & Tools", label: I18N[lang].catHome }
+      ];
+
+      const container = document.getElementById("category-pills");
+      container.innerHTML = categories.map(cat => {
+        const active = selectedCategory === cat.id;
+        return `
+          <button type="button" data-action="select-category" data-category="${escapeHTML(cat.id)}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-all border ${
+            active
+              ? "bg-brand-600 text-white border-brand-600 shadow-sm"
+              : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+          }">
+            ${escapeHTML(cat.label)}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(catId) {
+      selectedCategory = catId;
+      renderCategoryPills();
+      renderMarketplace();
+    }
+
+    function updatePriceLabel(val) {
+      document.getElementById("filter-price-val").textContent = `${formatRp(val)}${I18N[lang].perDay}`;
+    }
+
+    function handleFilterDateChange() {
+      const startEl = document.getElementById("filter-start-date");
+      const endEl = document.getElementById("filter-end-date");
+      const today = getTodayYMD();
+
+      if (startEl.value && startEl.value < today) startEl.value = today;
+      if (startEl.value && (!endEl.value || endEl.value < startEl.value)) endEl.value = startEl.value;
+      endEl.min = startEl.value || today;
+      renderMarketplace();
+    }
+
+    function resetFilters() {
+      const today = getTodayYMD();
+      selectedCategory = "All";
+      document.getElementById("search-input").value = "";
+      document.getElementById("filter-location").value = "all";
+      document.getElementById("filter-sort").value = "promoted";
+      document.getElementById("filter-price").value = 500000;
+      document.getElementById("filter-start-date").value = "";
+      document.getElementById("filter-start-date").min = today;
+      document.getElementById("filter-end-date").value = "";
+      document.getElementById("filter-end-date").min = today;
+      document.getElementById("filter-hide-booked").checked = false;
+      updatePriceLabel(500000);
+      renderCategoryPills();
+      renderMarketplace();
+    }
+
+    function renderMarketplace() {
+      const queryText = document.getElementById("search-input").value.toLowerCase().trim();
+      const locationFilter = document.getElementById("filter-location").value;
+      const sortFilter = document.getElementById("filter-sort").value;
+      const maxPrice = Number(document.getElementById("filter-price").value);
+      const filterStart = document.getElementById("filter-start-date").value;
+      const filterEnd = document.getElementById("filter-end-date").value || filterStart;
+      const hideBooked = document.getElementById("filter-hide-booked").checked;
+
+      let filtered = items.filter(item => {
+        const price = Number(item.dailyPrice ?? item.pricePerDay ?? 0);
+        const loc = item.campusPoint ?? item.location ?? "Main Library";
+        const matchCat = selectedCategory === "All" || item.category === selectedCategory;
+        const matchQuery = !queryText ||
+          (item.title || "").toLowerCase().includes(queryText) ||
+          (item.description || "").toLowerCase().includes(queryText) ||
+          (item.category || "").toLowerCase().includes(queryText);
+        const matchLoc = locationFilter === "all" || loc === locationFilter;
+        const matchPrice = price <= maxPrice;
+
+        if (!matchCat || !matchQuery || !matchLoc || !matchPrice) return false;
+
+        if (hideBooked && filterStart && filterEnd) {
+          if (!item.available || hasDateConflict(item.id, filterStart, filterEnd)) return false;
+        }
+        return true;
+      });
+
+      if (sortFilter === "promoted") {
+        filtered.sort((a, b) => (b.promoted === a.promoted ? (b.ratingAvg || 5) - (a.ratingAvg || 5) : b.promoted ? 1 : -1));
+      } else if (sortFilter === "rating") {
+        filtered.sort((a, b) => (b.ratingAvg || 5) - (a.ratingAvg || 5));
+      } else if (sortFilter === "price-asc") {
+        filtered.sort((a, b) => (a.dailyPrice || 0) - (b.dailyPrice || 0));
+      } else if (sortFilter === "price-desc") {
+        filtered.sort((a, b) => (b.dailyPrice || 0) - (a.dailyPrice || 0));
+      }
+
+      document.getElementById("results-count").textContent = filtered.length;
+      const grid = document.getElementById("marketplace-grid");
+
+      if (items.length === 0) {
+        grid.innerHTML = "";
+        return;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+            <h3 class="text-base font-bold text-slate-900">${lang === "en" ? "No matching campus gear found" : "Barang tidak ditemukan"}</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">${lang === "en" ? "Try adjusting your price slider, clearing the search text, or checking different dates." : "Coba naikkan batas harga, hapus kata kunci pencarian, atau pilih tanggal lain."}</p>
+            <button type="button" data-action="reset-filters" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">${escapeHTML(I18N[lang].resetFilters)}</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const price = Number(item.dailyPrice ?? item.pricePerDay ?? 0);
+        const loc = item.campusPoint ?? item.location ?? "Main Library";
+        const rating = Number(item.ratingAvg ?? item.rating ?? 5.0).toFixed(1);
+        const revCount = Number(item.ratingCount ?? item.reviewCount ?? 0);
+        const imgSrc = item.imageData || item.image || "https://placehold.co/600x400/0d9488/ffffff?text=RentMate+Gear";
+        const isOwnItem = currentUser && item.ownerId === currentUser.uid;
+        const dateConflict = (filterStart && filterEnd) ? hasDateConflict(item.id, filterStart, filterEnd) : false;
+
+        let statusBadgeHtml = "";
+        if (!item.available) {
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-lg bg-rose-600/95 text-white text-[11px] font-bold shadow-sm">${escapeHTML(I18N[lang].unavailableBadge)}</span>`;
+        } else if (dateConflict) {
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-lg bg-amber-600/95 text-white text-[11px] font-bold shadow-sm">${lang === "en" ? "Booked on Selected Dates" : "Terbooking di Tanggal Ini"}</span>`;
+        } else {
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/95 text-white text-[11px] font-bold shadow-sm">${escapeHTML(I18N[lang].availableBadge)}</span>`;
+        }
+
+        return `
+          <div data-action="open-booking" data-id="${escapeHTML(item.id)}" class="group bg-white rounded-2xl border border-slate-200 hover:border-brand-400 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col cursor-pointer">
+            <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+              <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}" onerror="this.src='https://placehold.co/600x400/0d9488/ffffff?text=RentMate+Gear'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900/75 backdrop-blur-md text-white text-[11px] font-semibold">
+                  ${escapeHTML(item.category)}
+                </span>
+                ${item.promoted ? `
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow-sm">
+                    ★ Promoted
+                  </span>
+                ` : ""}
+              </div>
+              <div class="absolute bottom-3 left-3 flex items-center gap-1.5">
+                ${statusBadgeHtml}
+                ${isOwnItem ? `<span class="px-2 py-1 rounded-lg bg-slate-900/80 text-white text-[10px] font-bold">${lang === "en" ? "Your Listing" : "Barangmu"}</span>` : ""}
+              </div>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="flex items-center gap-1 text-slate-500 font-medium truncate">
+                    <svg class="w-3.5 h-3.5 text-brand-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span class="truncate">${escapeHTML(loc)}</span>
+                  </span>
+                  <span class="flex items-center gap-1 font-bold text-slate-800 shrink-0">
+                    <span class="text-amber-400">★</span> ${rating} <span class="text-slate-400 font-normal">(${revCount})</span>
+                  </span>
+                </div>
+
+                <h3 class="font-bold text-slate-900 text-base leading-snug line-clamp-2 group-hover:text-brand-700 transition-colors">
+                  ${escapeHTML(item.title)}
+                </h3>
+
+                <div class="flex items-center gap-1.5 pt-1">
+                  <span class="text-xs text-slate-500 truncate">${escapeHTML(item.ownerName || "Campus Student")}</span>
+                  <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 text-[10px] font-bold border border-brand-200/70 shrink-0">
+                    ✓ KTM Verified
+                  </span>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                <div>
+                  <div class="flex items-baseline gap-1">
+                    <span class="text-base font-extrabold text-brand-700">${formatRp(price)}</span>
+                    <span class="text-[11px] text-slate-500">${escapeHTML(I18N[lang].perDay)}</span>
+                  </div>
+                  <span class="text-[11px] text-slate-400 block">Deposit ${formatRp(item.deposit)}</span>
+                </div>
+                <span class="px-3.5 py-2 rounded-xl bg-brand-50 group-hover:bg-brand-600 text-brand-700 group-hover:text-white text-xs font-bold transition-colors">
+                  ${escapeHTML(I18N[lang].rentNowBtn)}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. BOOKING MODAL & ATOMIC FIRESTORE TRANSACTION
+    // -------------------------------------------------------------------------
+    function openBookingModal(itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+      activeItemId = itemId;
+
+      const today = getTodayYMD();
+      const filterStart = document.getElementById("filter-start-date").value;
+      const filterEnd = document.getElementById("filter-end-date").value;
+
+      const startInput = document.getElementById("book-start-date");
+      const endInput = document.getElementById("book-end-date");
+      startInput.min = today;
+      startInput.value = (filterStart && filterStart >= today) ? filterStart : addDaysToYMD(today, 1);
+
+      endInput.min = startInput.value;
+      endInput.value = (filterEnd && filterEnd >= startInput.value) ? filterEnd : addDaysToYMD(startInput.value, 1);
+
+      document.getElementById("book-note").value = "";
+      refreshBookingModalState();
+      document.getElementById("modal-item-detail").classList.remove("hidden");
+    }
+
+    function handleBookingDateChange() {
+      const today = getTodayYMD();
+      const startInput = document.getElementById("book-start-date");
+      const endInput = document.getElementById("book-end-date");
+
+      if (!startInput.value || startInput.value < today) startInput.value = today;
+      endInput.min = startInput.value;
+      if (!endInput.value || endInput.value < startInput.value) endInput.value = startInput.value;
+
+      const days = calculateInclusiveDays(startInput.value, endInput.value);
+      if (days > 60) {
+        endInput.value = addDaysToYMD(startInput.value, 59);
+        showToast(lang === "en" ? "Maximum rental duration is 60 days." : "Durasi sewa maksimal adalah 60 hari.", true);
+      }
+
+      refreshBookingModalState();
+    }
+
+    function refreshBookingModalState() {
+      const item = items.find(i => i.id === activeItemId);
+      if (!item) return;
+
+      const price = Number(item.dailyPrice ?? item.pricePerDay ?? 0);
+      const loc = item.campusPoint ?? item.location ?? "Main Library";
+      const rating = Number(item.ratingAvg ?? item.rating ?? 5.0).toFixed(1);
+      const revCount = Number(item.ratingCount ?? item.reviewCount ?? 0);
+      const imgSrc = item.imageData || item.image || "https://placehold.co/600x400/0d9488/ffffff?text=RentMate+Gear";
+      const ownerName = item.ownerName || "Campus Student";
+
+      document.getElementById("detail-category-badge").textContent = item.category;
+      const promoBadge = document.getElementById("detail-promoted-badge");
+      item.promoted ? promoBadge.classList.remove("hidden") : promoBadge.classList.add("hidden");
+
+      document.getElementById("detail-img").src = imgSrc;
+      const statusOverlay = document.getElementById("detail-status-overlay");
+      item.available ? statusOverlay.classList.add("hidden") : statusOverlay.classList.remove("hidden");
+
+      document.getElementById("detail-title").textContent = item.title;
+      document.getElementById("detail-rating").textContent = rating;
+      document.getElementById("detail-review-count").textContent = revCount;
+      document.getElementById("detail-location").textContent = loc;
+      document.getElementById("detail-owner-avatar").textContent = getInitials(ownerName);
+      document.getElementById("detail-owner-name").textContent = ownerName;
+      document.getElementById("detail-owner-faculty").textContent = "Campus Peer Lender";
+      document.getElementById("detail-desc").textContent = item.description;
+      document.getElementById("detail-price").textContent = formatRp(price);
+      document.getElementById("detail-deposit").textContent = formatRp(item.deposit);
+
+      const blocking = getBlockingBookings(item.id);
+      const rangesList = document.getElementById("detail-booked-ranges-list");
+      if (blocking.length === 0) {
+        rangesList.innerHTML = `<span class="text-emerald-700 font-semibold">${lang === "en" ? "None — all upcoming dates are open!" : "Tidak ada — semua tanggal mendatang tersedia!"}</span>`;
+      } else {
+        rangesList.innerHTML = blocking.map(b => `
+          <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-bold border border-amber-300">
+            ${escapeHTML(b.startDate)} → ${escapeHTML(b.endDate)} (${escapeHTML(b.status)})
+          </span>
+        `).join("");
+      }
+
+      const itemReviews = allReviews.filter(r => r.itemId === item.id);
+      const reviewsList = document.getElementById("detail-reviews-list");
+      if (itemReviews.length === 0) {
+        reviewsList.innerHTML = `<p class="text-xs text-slate-400 italic">${lang === "en" ? "No written reviews yet." : "Belum ada ulasan tertulis."}</p>`;
+      } else {
+        reviewsList.innerHTML = itemReviews.map(r => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">${escapeHTML(r.renterName || "Student")}</span>
+              <span class="text-xs font-bold text-amber-500">★ ${Number(r.rating).toFixed(1)}</span>
+            </div>
+            <p class="text-xs text-slate-600">${escapeHTML(r.comment)}</p>
+          </div>
+        `).join("");
+      }
+
+      const startVal = document.getElementById("book-start-date").value;
+      const endVal = document.getElementById("book-end-date").value;
+      const days = Math.max(1, calculateInclusiveDays(startVal, endVal));
+      const rentalSubtotal = price * days;
+      const serviceFee = Math.round(rentalSubtotal * 0.05);
+      const totalPayable = rentalSubtotal + serviceFee + Number(item.deposit || 0);
+
+      document.getElementById("calc-daily-rate").textContent = formatRp(price);
+      document.getElementById("calc-days").textContent = days;
+      document.getElementById("calc-rental-fee").textContent = formatRp(rentalSubtotal);
+      document.getElementById("calc-service-fee").textContent = formatRp(serviceFee);
+      document.getElementById("calc-deposit").textContent = formatRp(item.deposit);
+      document.getElementById("calc-total").textContent = formatRp(totalPayable);
+
+      const alertBox = document.getElementById("booking-guard-alert");
+      const alertText = document.getElementById("booking-guard-text");
+      const submitBtn = document.getElementById("btn-submit-booking");
+
+      let blockReason = "";
+      if (currentUser && item.ownerId === currentUser.uid) {
+        blockReason = lang === "en"
+          ? "Self-Booking Blocked: You own this item and cannot rent your own listing."
+          : "Tidak Bisa Menyewa Barang Sendiri: Ini adalah barang milikmu.";
+      } else if (!item.available) {
+        blockReason = lang === "en"
+          ? "Listing Paused: The owner has temporarily paused new rentals for this item."
+          : "Barang Dijeda: Pemilik sedang menutup sementara penyewaan barang ini.";
+      } else if (!startVal || !endVal || endVal < startVal || startVal < getTodayYMD()) {
+        blockReason = lang === "en"
+          ? "Invalid Date Range: Please choose valid dates starting today or later."
+          : "Tanggal Tidak Valid: Pilih tanggal mulai hari ini atau setelahnya.";
+      } else if (hasDateConflict(item.id, startVal, endVal)) {
+        blockReason = lang === "en"
+          ? "Date Conflict: Selected dates overlap with an existing Approved or Ongoing booking."
+          : "Bentrok Tanggal: Tanggal yang dipilih bertabrakan dengan jadwal sewa yang sudah disetujui/berjalan.";
+      }
+
+      if (blockReason) {
+        alertText.textContent = blockReason;
+        alertBox.classList.remove("hidden");
+        submitBtn.disabled = true;
+      } else {
+        alertBox.classList.add("hidden");
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function submitBooking() {
+      if (!currentUser) {
+        closeModal("modal-item-detail");
+        pendingActionAfterAuth = () => openBookingModal(activeItemId);
+        openAuthModal("login");
+        showToast(lang === "en" ? "Please sign in to submit a rental booking." : "Silakan masuk untuk mengajukan sewa.", true);
+        return;
+      }
+
+      const item = items.find(i => i.id === activeItemId);
+      if (!item) return;
+
+      const startVal = document.getElementById("book-start-date").value;
+      const endVal = document.getElementById("book-end-date").value;
+      const today = getTodayYMD();
+
+      if (!startVal || !endVal || startVal < today || endVal < startVal) {
+        showToast(lang === "en" ? "Invalid rental date range." : "Rentang tanggal sewa tidak valid.", true);
+        return;
+      }
+
+      const days = calculateInclusiveDays(startVal, endVal);
+      if (days < 1 || days > 60) {
+        showToast(lang === "en" ? "Rental duration must be between 1 and 60 days." : "Durasi sewa harus 1 sampai 60 hari.", true);
+        return;
+      }
+
+      const note = document.getElementById("book-note").value.trim().slice(0, 140);
+      const submitBtn = document.getElementById("btn-submit-booking");
+      submitBtn.disabled = true;
+
+      try {
+        const activeSnap = await getDocs(
+          query(collection(db, "bookings"), where("itemId", "==", item.id), where("status", "in", ["APPROVED", "ONGOING"]))
+        );
+        const existingActiveRefs = activeSnap.docs.map(d => d.ref);
+
+        await runTransaction(db, async (transaction) => {
+          const itemRef = doc(db, "items", item.id);
+          const itemSnap = await transaction.get(itemRef);
+          if (!itemSnap.exists()) throw new Error("Item no longer exists.");
+
+          const liveItem = itemSnap.data();
+          if (!liveItem.available) throw new Error("This item was just paused by the owner.");
+          if (liveItem.ownerId === currentUser.uid) throw new Error("You cannot rent your own listing.");
+
+          for (const bRef of existingActiveRefs) {
+            const bSnap = await transaction.get(bRef);
+            if (bSnap.exists()) {
+              const bData = bSnap.data();
+              if ((bData.status === "APPROVED" || bData.status === "ONGOING") &&
+                  rangesOverlap(startVal, endVal, bData.startDate, bData.endDate)) {
+                throw new Error("DATE_CONFLICT");
+              }
+            }
+          }
+
+          const dailyPrice = Number(liveItem.dailyPrice ?? liveItem.pricePerDay ?? 0);
+          const deposit = Number(liveItem.deposit || 0);
+          const rentalSubtotal = dailyPrice * days;
+          const serviceFee = Math.round(rentalSubtotal * 0.05);
+          const totalPayable = rentalSubtotal + serviceFee + deposit;
+          const renterName = currentUserProfile?.name || currentUser.displayName || currentUser.email.split("@")[0];
+
+          const newBookingRef = doc(collection(db, "bookings"));
+          transaction.set(newBookingRef, {
+            itemId: item.id,
+            itemTitle: liveItem.title,
+            itemImage: liveItem.imageData || liveItem.image || "",
+            renterId: currentUser.uid,
+            renterName,
+            ownerId: liveItem.ownerId,
+            ownerName: liveItem.ownerName || "Campus Owner",
+            startDate: startVal,
+            endDate: endVal,
+            days,
+            dailyPrice,
+            rentalSubtotal,
+            serviceFee,
+            deposit,
+            totalPayable,
+            status: "PENDING",
+            depositStatus: "HELD",
+            reviewed: false,
+            note,
+            createdAt: serverTimestamp()
+          });
+        });
+
+        closeModal("modal-item-detail");
+        showToast(lang === "en"
+          ? "Booking request submitted & deposit held in escrow!"
+          : "Permintaan sewa terkirim & deposit ditahan di escrow!");
+        switchTab("rentals");
+      } catch (err) {
+        if (err.message === "DATE_CONFLICT") {
+          refreshBookingModalState();
+          showToast(lang === "en" ? "Booking blocked: Dates overlap with an approved/ongoing booking!" : "Gagal: Tanggal bertabrakan dengan booking aktif!", true);
+        } else {
+          handleFirestoreError(err, "Booking failed");
+        }
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. OWNER HUB: LISTINGS, EDITING, APPROVALS & STATUS WORKFLOW
+    // -------------------------------------------------------------------------
+    function renderOwnerDashboard() {
+      if (!currentUser) return;
+      const myItems = items.filter(i => i.ownerId === currentUser.uid);
+
+      const pendingCount = myOwnerBookings.filter(b => b.status === "PENDING").length;
+      const ongoingCount = myOwnerBookings.filter(b => b.status === "ONGOING").length;
+      const netCompletedEarnings = myOwnerBookings
+        .filter(b => b.status === "RETURNED" || b.status === "COMPLETED")
+        .reduce((sum, b) => sum + ((b.rentalSubtotal || 0) - (b.serviceFee || 0)), 0);
+
+      document.getElementById("kpi-listings-val").textContent = myItems.length;
+      document.getElementById("kpi-pending-val").textContent = pendingCount;
+      document.getElementById("kpi-ongoing-val").textContent = ongoingCount;
+      document.getElementById("kpi-earnings-val").textContent = formatRp(netCompletedEarnings);
+
+      const isPro = Boolean(currentUserProfile?.proPlan);
+      const planBadge = document.getElementById("owner-plan-badge");
+      const quotaText = document.getElementById("owner-plan-quota-text");
+      const upgradeBtn = document.getElementById("btn-upgrade-plan");
+
+      if (isPro) {
+        planBadge.textContent = "RentMate Pro ★";
+        planBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300";
+        quotaText.textContent = lang === "en"
+          ? "Pro Plan Active: Unlimited campus listings & unlimited Promoted boosts."
+          : "Paket Pro Aktif: Barang tak terbatas & promosi tak terbatas.";
+        upgradeBtn.textContent = lang === "en" ? "Switch to Free Plan" : "Kembali ke Paket Gratis";
+      } else {
+        planBadge.textContent = "Free Plan";
+        planBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200";
+        quotaText.textContent = lang === "en"
+          ? `Free Plan: ${myItems.length}/3 listings used • ${myItems.filter(i => i.promoted).length}/1 promoted boost used.`
+          : `Paket Gratis: ${myItems.length}/3 barang terpakai • ${myItems.filter(i => i.promoted).length}/1 promosi terpakai.`;
+        upgradeBtn.textContent = I18N[lang].upgradeProBtn;
+      }
+
+      // Incoming Requests
+      const reqList = document.getElementById("owner-requests-list");
+      if (myOwnerBookings.length === 0) {
+        reqList.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">${lang === "en" ? "No incoming rental requests yet." : "Belum ada permintaan sewa masuk."}</div>`;
+      } else {
+        reqList.innerHTML = myOwnerBookings.map(req => {
+          const item = items.find(i => i.id === req.itemId);
+          const imgSrc = item?.imageData || req.itemImage || "https://placehold.co/200x200/0d9488/ffffff?text=Gear";
+          const netPayout = (req.rentalSubtotal || 0) - (req.serviceFee || 0);
+
+          let actionButtons = "";
+          if (req.status === "PENDING") {
+            const conflict = hasDateConflict(req.itemId, req.startDate, req.endDate, req.id);
+            if (conflict) {
+              actionButtons = `
+                <span class="px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">
+                  ${lang === "en" ? "Date Conflict" : "Bentrok Tanggal"}
+                </span>
+                <button type="button" disabled class="px-3 py-2 rounded-xl bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">
+                  ${lang === "en" ? "Approve" : "Terima"}
+                </button>
+                <button type="button" data-action="booking-status" data-status="REJECTED" data-id="${escapeHTML(req.id)}" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors">
+                  ${lang === "en" ? "Reject" : "Tolak"}
+                </button>
+              `;
+            } else {
+              actionButtons = `
+                <button type="button" data-action="booking-status" data-status="APPROVED" data-id="${escapeHTML(req.id)}" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors">
+                  ${lang === "en" ? "Approve" : "Terima"}
+                </button>
+                <button type="button" data-action="booking-status" data-status="REJECTED" data-id="${escapeHTML(req.id)}" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors">
+                  ${lang === "en" ? "Reject" : "Tolak"}
+                </button>
+              `;
+            }
+          } else if (req.status === "APPROVED") {
+            actionButtons = `
+              <button type="button" data-action="booking-status" data-status="ONGOING" data-id="${escapeHTML(req.id)}" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">
+                ${lang === "en" ? "Confirm Handover" : "Konfirmasi Serah-Terima"}
+              </button>
+            `;
+          } else if (req.status === "ONGOING") {
+            actionButtons = `
+              <button type="button" data-action="booking-status" data-status="RETURNED" data-id="${escapeHTML(req.id)}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                ${lang === "en" ? "Confirm Return & Refund Deposit" : "Konfirmasi Kembali & Refund"}
+              </button>
+            `;
+          }
+
+          return `
+            <div class="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors">
+              <div class="flex items-start gap-3.5">
+                <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(req.itemTitle)}" onerror="this.src='https://placehold.co/200x200/0d9488/ffffff?text=Gear'" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0" />
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-sm text-slate-900">${escapeHTML(req.itemTitle)}</span>
+                    ${renderStatusBadge(req.status)}
+                  </div>
+                  <p class="text-xs text-slate-600">
+                    <strong>Renter:</strong> ${escapeHTML(req.renterName || "Student")} •
+                    <span class="text-brand-700 font-semibold">${escapeHTML(req.startDate)} → ${escapeHTML(req.endDate)} (${req.days}d)</span>
+                  </p>
+                  <p class="text-xs text-slate-500">
+                    Subtotal: ${formatRp(req.rentalSubtotal)} − 5% Fee (${formatRp(req.serviceFee)}) =
+                    <strong class="text-emerald-700">Net Payout ${formatRp(netPayout)}</strong> •
+                    ${renderDepositBadge(req.depositStatus, req.deposit)}
+                  </p>
+                  ${req.note ? `<p class="text-[11px] text-slate-500 italic bg-slate-100 px-2.5 py-1 rounded-lg inline-block">"${escapeHTML(req.note)}"</p>` : ""}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 self-end md:self-center shrink-0">
+                ${actionButtons}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // My Listed Items
+      const itemsGrid = document.getElementById("owner-items-grid");
+      if (myItems.length === 0) {
+        itemsGrid.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-500">${lang === "en" ? "No items listed under your account yet. Click 'List New Item' above to add gear." : "Belum ada barang terdaftar di akunmu. Klik 'Tambah Barang' di atas."}</div>`;
+      } else {
+        itemsGrid.innerHTML = myItems.map(item => {
+          const price = Number(item.dailyPrice ?? item.pricePerDay ?? 0);
+          const imgSrc = item.imageData || item.image || "https://placehold.co/200x200/0d9488/ffffff?text=Gear";
+          return `
+            <div class="rounded-2xl border border-slate-200 p-4 flex flex-col justify-between space-y-3 bg-slate-50/40">
+              <div class="flex gap-3">
+                <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}" onerror="this.src='https://placehold.co/200x200/0d9488/ffffff?text=Gear'" class="w-20 h-20 rounded-xl object-cover border border-slate-200 shrink-0" />
+                <div class="space-y-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${item.promoted ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">★ Promoted</span>` : ""}
+                    <span class="px-2 py-0.5 rounded-md ${item.available ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"} text-[10px] font-bold">
+                      ${item.available ? escapeHTML(I18N[lang].availableBadge) : escapeHTML(I18N[lang].unavailableBadge)}
+                    </span>
+                  </div>
+                  <h4 class="font-bold text-sm text-slate-900 line-clamp-2">${escapeHTML(item.title)}</h4>
+                  <p class="text-xs font-extrabold text-brand-700">${formatRp(price)}${escapeHTML(I18N[lang].perDay)}</p>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-200/80 grid grid-cols-3 gap-2">
+                <button type="button" data-action="open-edit-item" data-id="${escapeHTML(item.id)}" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-brand-50 hover:border-brand-300 hover:text-brand-700 text-xs font-bold text-slate-800 transition-colors flex items-center justify-center gap-1">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                  <span>${escapeHTML(I18N[lang].editBtnShort)}</span>
+                </button>
+                <button type="button" data-action="toggle-availability" data-id="${escapeHTML(item.id)}" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors truncate">
+                  ${item.available ? (lang === "en" ? "Pause" : "Jeda") : (lang === "en" ? "Resume" : "Aktifkan")}
+                </button>
+                <button type="button" data-action="toggle-promoted" data-id="${escapeHTML(item.id)}" class="px-2.5 py-2 rounded-xl border ${item.promoted ? "border-amber-300 bg-amber-50 text-amber-800" : "border-brand-200 bg-brand-50 text-brand-700"} text-xs font-bold transition-colors truncate">
+                  ${item.promoted ? (lang === "en" ? "Promoted ✓" : "Promosi ✓") : (lang === "en" ? "Promote" : "Promosi")}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function updateBookingStatus(bookingId, newStatus) {
+      if (!currentUser) return;
+
+      if (newStatus === "APPROVED") {
+        const booking = myOwnerBookings.find(b => b.id === bookingId);
+        if (!booking) return;
+        try {
+          const activeSnap = await getDocs(
+            query(collection(db, "bookings"), where("itemId", "==", booking.itemId), where("status", "in", ["APPROVED", "ONGOING"]))
+          );
+          const existingRefs = activeSnap.docs.filter(d => d.id !== bookingId).map(d => d.ref);
+
+          await runTransaction(db, async (transaction) => {
+            const bkRef = doc(db, "bookings", bookingId);
+            const bkSnap = await transaction.get(bkRef);
+            if (!bkSnap.exists()) throw new Error("Booking not found.");
+
+            const liveBk = bkSnap.data();
+            if (liveBk.ownerId !== currentUser.uid) throw new Error("Unauthorized.");
+            if (liveBk.status !== "PENDING") throw new Error("Booking is no longer pending.");
+
+            for (const otherRef of existingRefs) {
+              const otherSnap = await transaction.get(otherRef);
+              if (otherSnap.exists()) {
+                const other = otherSnap.data();
+                if ((other.status === "APPROVED" || other.status === "ONGOING") &&
+                    rangesOverlap(liveBk.startDate, liveBk.endDate, other.startDate, other.endDate)) {
+                  throw new Error("DATE_CONFLICT");
+                }
+              }
+            }
+
+            transaction.update(bkRef, { status: "APPROVED" });
+          });
+
+          showToast(lang === "en" ? "Booking approved & dates locked!" : "Booking disetujui & tanggal dikunci!");
+        } catch (err) {
+          if (err.message === "DATE_CONFLICT") {
+            showToast(lang === "en"
+              ? "Cannot approve: Another approved/ongoing booking blocks these dates!"
+              : "Gagal menyetujui: Tanggal ini sudah terisi booking lain!", true);
+          } else {
+            handleFirestoreError(err, "Approval failed");
+          }
+        }
+        return;
+      }
+
+      if (newStatus === "REJECTED") {
+        try {
+          await updateDoc(doc(db, "bookings", bookingId), { status: "REJECTED", depositStatus: "REFUNDED" });
+          showToast(lang === "en" ? "Booking rejected & renter deposit refunded." : "Booking ditolak & deposit dikembalikan.");
+        } catch (err) {
+          handleFirestoreError(err, "Reject failed");
+        }
+        return;
+      }
+
+      if (newStatus === "CANCELLED") {
+        try {
+          await updateDoc(doc(db, "bookings", bookingId), { status: "CANCELLED", depositStatus: "REFUNDED" });
+          showToast(lang === "en" ? "Booking cancelled & deposit refunded." : "Booking dibatalkan & deposit dikembalikan.");
+        } catch (err) {
+          handleFirestoreError(err, "Cancel failed");
+        }
+        return;
+      }
+
+      if (newStatus === "ONGOING") {
+        try {
+          await updateDoc(doc(db, "bookings", bookingId), { status: "ONGOING" });
+          showToast(lang === "en" ? "Campus handover confirmed! Rental is now ONGOING." : "Serah-terima dikonfirmasi! Status kini SEDANG DISEWA.");
+        } catch (err) {
+          handleFirestoreError(err, "Handover failed");
+        }
+        return;
+      }
+
+      if (newStatus === "RETURNED") {
+        try {
+          await updateDoc(doc(db, "bookings", bookingId), { status: "RETURNED", depositStatus: "REFUNDED" });
+          showToast(lang === "en"
+            ? "Return confirmed & deposit refunded! Renter can now rate & complete."
+            : "Pengembalian dikonfirmasi & deposit dikembalikan! Penyewa kini bisa memberi ulasan.");
+        } catch (err) {
+          handleFirestoreError(err, "Return failed");
+        }
+      }
+    }
+
+    async function toggleItemAvailability(itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item || !currentUser || item.ownerId !== currentUser.uid) return;
+      try {
+        await updateDoc(doc(db, "items", itemId), { available: !item.available });
+        showToast(!item.available
+          ? (lang === "en" ? "Listing resumed and visible for new bookings!" : "Barang kembali aktif disewakan!")
+          : (lang === "en" ? "Listing paused for new bookings." : "Barang dijeda sementara."));
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    }
+
+    async function toggleItemPromoted(itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item || !currentUser || item.ownerId !== currentUser.uid) return;
+
+      const isPro = Boolean(currentUserProfile?.proPlan);
+      if (!item.promoted && !isPro) {
+        const promotedCount = items.filter(i => i.ownerId === currentUser.uid && i.promoted).length;
+        if (promotedCount >= 1) {
+          showToast(lang === "en"
+            ? "Free Plan allows max 1 promoted item. Upgrade to RentMate Pro for unlimited boosts!"
+            : "Paket Gratis maksimal 1 barang promosi. Upgrade ke RentMate Pro!", true);
+          return;
+        }
+      }
+
+      try {
+        await updateDoc(doc(db, "items", itemId), { promoted: !item.promoted });
+        showToast(!item.promoted
+          ? (lang === "en" ? "Item boosted with Promoted badge!" : "Barang berhasil dipromosikan!")
+          : (lang === "en" ? "Promoted boost removed." : "Promosi dinonaktifkan."));
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    }
+
+    async function toggleOwnerPlan() {
+      if (!currentUser) return;
+      const nextPro = !Boolean(currentUserProfile?.proPlan);
+      try {
+        await updateDoc(doc(db, "users", currentUser.uid), { proPlan: nextPro });
+        showToast(nextPro
+          ? (lang === "en" ? "Upgraded to RentMate Pro! Unlimited listings & boosts unlocked." : "Upgrade ke RentMate Pro berhasil!")
+          : (lang === "en" ? "Switched to Free Plan." : "Beralih ke Paket Gratis."));
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. ADD NEW ITEM FORM (WITH CANVAS COMPRESSION FOR FIRESTORE)
+    // -------------------------------------------------------------------------
+    function openAddItemModal() {
+      if (!currentUser) {
+        pendingActionAfterAuth = () => openAddItemModal();
+        openAuthModal("login");
+        showToast(lang === "en" ? "Please sign in first to list your gear." : "Silakan masuk terlebih dahulu untuk menambahkan barang.", true);
+        return;
+      }
+
+      const isPro = Boolean(currentUserProfile?.proPlan);
+      const myItemsCount = items.filter(i => i.ownerId === currentUser.uid).length;
+
+      if (!isPro && myItemsCount >= 3) {
+        showToast(lang === "en"
+          ? "Free Plan limit reached (3 listings max). Upgrade to RentMate Pro for unlimited listings!"
+          : "Batas Paket Gratis tercapai (maks 3 barang). Upgrade ke RentMate Pro!", true);
+        return;
+      }
+
+      uploadedImageDataUrl = null;
+      document.getElementById("form-add-item").reset();
+      document.getElementById("new-item-preview").src = document.getElementById("new-item-preset").value;
+      document.getElementById("modal-add-item").classList.remove("hidden");
+    }
+
+    function compressImageFile(file, onComplete) {
+      if (!file) return;
+      if (!file.type || !file.type.startsWith("image/")) {
+        showToast(lang === "en" ? "Please select a valid image file." : "Pilih file gambar yang valid.", true);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const maxWidth = 800;
+          let targetW = img.width;
+          let targetH = img.height;
+          if (targetW > maxWidth) {
+            targetH = Math.round((targetH * maxWidth) / targetW);
+            targetW = maxWidth;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          onComplete(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, (dataUrl) => {
+        uploadedImageDataUrl = dataUrl;
+        document.getElementById("new-item-preview").src = dataUrl;
+        showToast(lang === "en" ? "Image compressed & ready (<150KB)!" : "Foto berhasil dikompres & siap!");
+      });
+    }
+
+    function previewPresetImage(url) {
+      uploadedImageDataUrl = null;
+      document.getElementById("new-item-preview").src = url;
+    }
+
+    async function handleAddItem(event) {
+      event.preventDefault();
+      if (!currentUser) {
+        openAuthModal("login");
+        return;
+      }
+
+      const isPro = Boolean(currentUserProfile?.proPlan);
+      const myItems = items.filter(i => i.ownerId === currentUser.uid);
+
+      if (!isPro && myItems.length >= 3) {
+        showToast(lang === "en" ? "Free Plan limit reached (3 listings)." : "Batas Paket Gratis tercapai (3 barang).", true);
+        return;
+      }
+
+      const title = document.getElementById("new-item-title").value.trim();
+      const category = document.getElementById("new-item-category").value;
+      const campusPoint = document.getElementById("new-item-location").value;
+      const dailyPrice = Number(document.getElementById("new-item-price").value);
+      const deposit = Number(document.getElementById("new-item-deposit").value);
+      const description = document.getElementById("new-item-desc").value.trim();
+      let promoted = document.getElementById("new-item-promoted").checked;
+      const imageData = uploadedImageDataUrl || document.getElementById("new-item-preset").value;
+
+      if (!title || !description) {
+        showToast(lang === "en" ? "Title and description cannot be empty." : "Judul dan deskripsi wajib diisi.", true);
+        return;
+      }
+      if (!Number.isFinite(dailyPrice) || dailyPrice < 1000) {
+        showToast(lang === "en" ? "Daily price must be at least Rp 1.000." : "Harga sewa harian minimal Rp 1.000.", true);
+        return;
+      }
+      if (!Number.isFinite(deposit) || deposit < 0) {
+        showToast(lang === "en" ? "Security deposit cannot be negative." : "Deposit jaminan tidak boleh negatif.", true);
+        return;
+      }
+
+      if (promoted && !isPro && myItems.filter(i => i.promoted).length >= 1) {
+        promoted = false;
+        showToast(lang === "en" ? "Item listed without promo (Free Plan max 1 promo)." : "Barang tayang tanpa promosi (maks 1 di Paket Gratis).", true);
+      }
+
+      const publishBtn = document.getElementById("btn-publish-new-item");
+      publishBtn.disabled = true;
+
+      try {
+        const ownerName = currentUserProfile?.name || currentUser.displayName || currentUser.email.split("@")[0];
+        await addDoc(collection(db, "items"), {
+          ownerId: currentUser.uid,
+          ownerName,
+          title,
+          category,
+          description,
+          dailyPrice: Math.round(dailyPrice),
+          deposit: Math.round(deposit),
+          campusPoint,
+          available: true,
+          promoted,
+          ratingAvg: 5.0,
+          ratingCount: 0,
+          imageData,
+          createdAt: serverTimestamp()
+        });
+
+        closeModal("modal-add-item");
+        switchTab("owner");
+        showToast(lang === "en" ? "New campus item published to Firestore!" : "Barang kampus baru berhasil ditayangkan!");
+      } catch (err) {
+        handleFirestoreError(err, "Failed to publish item");
+      } finally {
+        publishBtn.disabled = false;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 11B. EDIT & DELETE EXISTING ITEM (OWNER HUB)
+    // -------------------------------------------------------------------------
+    function openEditItemModal(itemId) {
+      if (!currentUser) {
+        pendingActionAfterAuth = () => openEditItemModal(itemId);
+        openAuthModal("login");
+        return;
+      }
+
+      const item = items.find(i => i.id === itemId);
+      if (!item) {
+        showToast(lang === "en" ? "Item not found." : "Barang tidak ditemukan.", true);
+        return;
+      }
+
+      if (item.ownerId !== currentUser.uid) {
+        showToast(lang === "en" ? "You can only edit your own listings." : "Kamu hanya dapat mengedit barang milikmu sendiri.", true);
+        return;
+      }
+
+      editImageDataUrl = null;
+      editCurrentImageFallback = item.imageData || item.image || "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80";
+
+      document.getElementById("edit-item-id").value = item.id;
+      document.getElementById("edit-item-title").value = item.title || "";
+      document.getElementById("edit-item-category").value = item.category || "Electronics";
+
+      const locSelect = document.getElementById("edit-item-location");
+      const currentLoc = item.campusPoint || item.location || "Main Library";
+      const hasOption = Array.from(locSelect.options).some(opt => opt.value === currentLoc);
+      if (!hasOption) {
+        const opt = document.createElement("option");
+        opt.value = currentLoc;
+        opt.textContent = currentLoc;
+        locSelect.appendChild(opt);
+      }
+      locSelect.value = currentLoc;
+
+      document.getElementById("edit-item-price").value = Number(item.dailyPrice ?? item.pricePerDay ?? 1000);
+      document.getElementById("edit-item-deposit").value = Number(item.deposit ?? 0);
+      document.getElementById("edit-item-desc").value = item.description || "";
+      document.getElementById("edit-item-promoted").checked = Boolean(item.promoted);
+      document.getElementById("edit-item-file").value = "";
+      document.getElementById("edit-item-preset").value = "";
+      document.getElementById("edit-item-preview").src = editCurrentImageFallback;
+
+      toggleDeleteConfirm(false);
+      document.getElementById("modal-edit-item").classList.remove("hidden");
+    }
+
+    function handleEditImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, (dataUrl) => {
+        editImageDataUrl = dataUrl;
+        document.getElementById("edit-item-preset").value = "";
+        document.getElementById("edit-item-preview").src = dataUrl;
+        showToast(lang === "en" ? "Replacement image compressed & ready (<150KB)!" : "Foto pengganti dikompres & siap!");
+      });
+    }
+
+    function previewEditPresetImage(url) {
+      if (!url) {
+        editImageDataUrl = null;
+        document.getElementById("edit-item-preview").src = editCurrentImageFallback;
+        return;
+      }
+      editImageDataUrl = url;
+      document.getElementById("edit-item-file").value = "";
+      document.getElementById("edit-item-preview").src = url;
+    }
+
+    async function handleUpdateItem(event) {
+      event.preventDefault();
+      if (!currentUser) return;
+
+      const itemId = document.getElementById("edit-item-id").value;
+      const item = items.find(i => i.id === itemId);
+      if (!item || item.ownerId !== currentUser.uid) {
+        showToast(lang === "en" ? "Unauthorized edit attempt." : "Akses edit tidak diizinkan.", true);
+        return;
+      }
+
+      const title = document.getElementById("edit-item-title").value.trim();
+      const category = document.getElementById("edit-item-category").value;
+      const campusPoint = document.getElementById("edit-item-location").value;
+      const dailyPrice = Number(document.getElementById("edit-item-price").value);
+      const deposit = Number(document.getElementById("edit-item-deposit").value);
+      const description = document.getElementById("edit-item-desc").value.trim();
+      let promoted = document.getElementById("edit-item-promoted").checked;
+      const imageData = editImageDataUrl || editCurrentImageFallback;
+
+      if (!title || !description) {
+        showToast(lang === "en" ? "Item name and description cannot be empty." : "Nama barang dan deskripsi wajib diisi.", true);
+        return;
+      }
+      if (!Number.isFinite(dailyPrice) || dailyPrice < 1000) {
+        showToast(lang === "en" ? "Daily price must be at least Rp 1.000." : "Harga sewa per hari minimal Rp 1.000.", true);
+        return;
+      }
+      if (!Number.isFinite(deposit) || deposit < 0) {
+        showToast(lang === "en" ? "Security deposit cannot be negative." : "Deposit jaminan tidak boleh negatif.", true);
+        return;
+      }
+
+      const isPro = Boolean(currentUserProfile?.proPlan);
+      if (promoted && !item.promoted && !isPro) {
+        const otherPromotedCount = items.filter(i => i.ownerId === currentUser.uid && i.id !== itemId && i.promoted).length;
+        if (otherPromotedCount >= 1) {
+          promoted = false;
+          showToast(lang === "en"
+            ? "Saved without promo boost (Free Plan allows max 1 promoted item)."
+            : "Disimpan tanpa promosi (Paket Gratis maksimal 1 barang promosi).", true);
+        }
+      }
+
+      const saveBtn = document.getElementById("btn-save-edit-item");
+      saveBtn.disabled = true;
+
+      try {
+        await updateDoc(doc(db, "items", itemId), {
+          title,
+          category,
+          campusPoint,
+          dailyPrice: Math.round(dailyPrice),
+          deposit: Math.round(deposit),
+          description,
+          imageData,
+          promoted,
+          updatedAt: serverTimestamp()
+        });
+
+        closeModal("modal-edit-item");
+        showToast(lang === "en" ? "Item updated!" : "Perubahan barang berhasil disimpan!");
+      } catch (err) {
+        handleFirestoreError(err, lang === "en" ? "Failed to update item" : "Gagal menyimpan perubahan");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    function toggleDeleteConfirm(show) {
+      const box = document.getElementById("edit-delete-confirm-box");
+      if (show) {
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function promptDeleteItem() {
+      const itemId = document.getElementById("edit-item-id").value;
+      const item = items.find(i => i.id === itemId);
+      if (!item || !currentUser || item.ownerId !== currentUser.uid) return;
+
+      const hasActiveBookings = myOwnerBookings.some(b =>
+        b.itemId === itemId && ["PENDING", "APPROVED", "ONGOING"].includes(b.status)
+      );
+
+      if (hasActiveBookings) {
+        showToast(lang === "en"
+          ? "Cannot delete: This item has active Pending, Approved, or Ongoing bookings."
+          : "Tidak dapat menghapus: Barang ini masih memiliki booking aktif (Pending/Disetujui/Berjalan).", true);
+        return;
+      }
+
+      toggleDeleteConfirm(true);
+    }
+
+    async function handleDeleteItem() {
+      const itemId = document.getElementById("edit-item-id").value;
+      const item = items.find(i => i.id === itemId);
+      if (!item || !currentUser || item.ownerId !== currentUser.uid) return;
+
+      const hasActiveBookings = myOwnerBookings.some(b =>
+        b.itemId === itemId && ["PENDING", "APPROVED", "ONGOING"].includes(b.status)
+      );
+
+      if (hasActiveBookings) {
+        toggleDeleteConfirm(false);
+        showToast(lang === "en"
+          ? "Cannot delete: Active bookings exist for this item."
+          : "Tidak dapat menghapus: Masih ada booking aktif untuk barang ini.", true);
+        return;
+      }
+
+      const confirmBtn = document.getElementById("btn-confirm-delete-item");
+      confirmBtn.disabled = true;
+
+      try {
+        await deleteDoc(doc(db, "items", itemId));
+        closeModal("modal-edit-item");
+        showToast(lang === "en" ? "Listing deleted permanently." : "Barang berhasil dihapus permanen.");
+      } catch (err) {
+        handleFirestoreError(err, lang === "en" ? "Failed to delete listing" : "Gagal menghapus barang");
+      } finally {
+        confirmBtn.disabled = false;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. MY RENTALS & ATOMIC REVIEW TRANSACTION
+    // -------------------------------------------------------------------------
+    function renderStatusBadge(status) {
+      const map = {
+        PENDING: { bg: "bg-amber-100 text-amber-800 border-amber-200", en: "Pending Approval", id: "Menunggu Persetujuan" },
+        APPROVED: { bg: "bg-blue-100 text-blue-800 border-blue-200", en: "Approved • Ready for Pickup", id: "Disetujui • Siap Diambil" },
+        ONGOING: { bg: "bg-indigo-100 text-indigo-800 border-indigo-200", en: "Ongoing Rental", id: "Sedang Disewa" },
+        RETURNED: { bg: "bg-teal-100 text-teal-800 border-teal-200", en: "Returned • Ready to Review", id: "Dikembalikan • Siap Diulas" },
+        COMPLETED: { bg: "bg-emerald-100 text-emerald-800 border-emerald-200", en: "Completed", id: "Selesai" },
+        REJECTED: { bg: "bg-rose-100 text-rose-800 border-rose-200", en: "Rejected", id: "Ditolak" },
+        CANCELLED: { bg: "bg-slate-200 text-slate-700 border-slate-300", en: "Cancelled", id: "Dibatalkan" }
+      };
+      const cfg = map[status] || map.PENDING;
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${cfg.bg}">${escapeHTML(lang === "en" ? cfg.en : cfg.id)}</span>`;
+    }
+
+    function renderDepositBadge(depositStatus, amount) {
+      if (depositStatus === "REFUNDED") {
+        return `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">${lang === "en" ? `Deposit Refunded (${formatRp(amount)}) ✓` : `Deposit Dikembalikan (${formatRp(amount)}) ✓`}</span>`;
+      }
+      if (depositStatus === "HELD") {
+        return `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-semibold">${lang === "en" ? `Deposit Held in Escrow (${formatRp(amount)})` : `Deposit Ditahan di Escrow (${formatRp(amount)})`}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold">${lang === "en" ? "No Charge" : "Tidak Ada Tagihan"}</span>`;
+    }
+
+    function renderRentalsView() {
+      const container = document.getElementById("renter-bookings-list");
+      if (!currentUser || myRenterBookings.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+            <p class="text-sm font-bold text-slate-700">${lang === "en" ? "No rentals under your student account yet." : "Belum ada sewaan di akun mahasiswa ini."}</p>
+            <button type="button" data-action="switch-tab" data-tab="explore" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">${escapeHTML(I18N[lang].rentMoreBtn)}</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = myRenterBookings.map(b => {
+        const item = items.find(i => i.id === b.itemId);
+        const imgSrc = item?.imageData || b.itemImage || "https://placehold.co/200x200/0d9488/ffffff?text=Gear";
+
+        let actions = "";
+        if (b.status === "PENDING") {
+          actions += `
+            <button type="button" data-action="booking-status" data-status="CANCELLED" data-id="${escapeHTML(b.id)}" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors">
+              ${lang === "en" ? "Cancel Request" : "Batalkan"}
+            </button>
+          `;
+        }
+        if ((b.status === "RETURNED" || b.status === "COMPLETED") && !b.reviewed) {
+          actions += `
+            <button type="button" data-action="open-review" data-id="${escapeHTML(b.id)}" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold shadow-sm transition-colors">
+              ★ ${lang === "en" ? "Rate & Complete" : "Beri Rating & Selesaikan"}
+            </button>
+          `;
+        } else if (b.reviewed) {
+          actions += `<span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">★ Reviewed</span>`;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(b.itemTitle)}" onerror="this.src='https://placehold.co/200x200/0d9488/ffffff?text=Gear'" class="w-20 h-20 rounded-2xl object-cover border border-slate-200 shrink-0" />
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-bold text-base text-slate-900">${escapeHTML(b.itemTitle)}</h3>
+                  ${renderStatusBadge(b.status)}
+                </div>
+                <p class="text-xs text-slate-600">
+                  Owner: <strong>${escapeHTML(b.ownerName || "Campus Owner")}</strong> •
+                  Dates: <span class="font-semibold text-brand-700">${escapeHTML(b.startDate)} → ${escapeHTML(b.endDate)} (${b.days} ${escapeHTML(I18N[lang].daysText)})</span>
+                </p>
+                <div class="flex flex-wrap items-center gap-2 text-xs pt-0.5">
+                  <span class="text-slate-700">Total Paid: <strong>${formatRp(b.totalPayable)}</strong></span>
+                  ${renderDepositBadge(b.depositStatus, b.deposit)}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end md:self-center shrink-0">
+              ${actions}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openReviewModal(bookingId) {
+      const booking = myRenterBookings.find(b => b.id === bookingId);
+      if (!booking || booking.reviewed) return;
+
+      activeReviewBookingId = bookingId;
+      document.getElementById("review-item-name").textContent = `${booking.itemTitle} (Owner: ${booking.ownerName || "Campus Owner"})`;
+      document.getElementById("review-comment").value = "";
+      setReviewStars(5);
+      document.getElementById("modal-review").classList.remove("hidden");
+    }
+
+    function setReviewStars(count) {
+      selectedReviewStars = Math.min(5, Math.max(1, Number(count) || 5));
+      const btns = document.querySelectorAll("#star-selector .star-btn");
+      btns.forEach((btn, idx) => {
+        btn.className = idx < selectedReviewStars
+          ? "star-btn text-2xl px-2 py-1 rounded-lg hover:bg-amber-50 text-amber-400"
+          : "star-btn text-2xl px-2 py-1 rounded-lg hover:bg-amber-50 text-slate-300";
+      });
+    }
+
+    async function submitReview(event) {
+      event.preventDefault();
+      if (!currentUser) return;
+
+      const booking = myRenterBookings.find(b => b.id === activeReviewBookingId);
+      if (!booking || booking.reviewed) return;
+
+      const comment = document.getElementById("review-comment").value.trim().slice(0, 300);
+      if (!comment) return;
+
+      const submitBtn = document.getElementById("btn-submit-review");
+      submitBtn.disabled = true;
+
+      try {
+        await runTransaction(db, async (transaction) => {
+          const bkRef = doc(db, "bookings", booking.id);
+          const itemRef = doc(db, "items", booking.itemId);
+          const ownerRef = doc(db, "users", booking.ownerId);
+
+          const bkSnap = await transaction.get(bkRef);
+          const itemSnap = await transaction.get(itemRef);
+          const ownerSnap = await transaction.get(ownerRef);
+
+          if (!bkSnap.exists()) throw new Error("Booking not found.");
+          if (bkSnap.data().reviewed) throw new Error("Already reviewed.");
+
+          const renterName = currentUserProfile?.name || currentUser.displayName || currentUser.email.split("@")[0];
+          const reviewRef = doc(collection(db, "reviews"));
+
+          transaction.set(reviewRef, {
+            bookingId: booking.id,
+            itemId: booking.itemId,
+            renterId: currentUser.uid,
+            renterName,
+            ownerId: booking.ownerId,
+            rating: selectedReviewStars,
+            comment,
+            createdAt: serverTimestamp()
+          });
+
+          transaction.update(bkRef, {
+            status: "COMPLETED",
+            reviewed: true
+          });
+
+          if (itemSnap.exists()) {
+            const iData = itemSnap.data();
+            const oldCount = Number(iData.ratingCount || 0);
+            const oldAvg = Number(iData.ratingAvg || 5.0);
+            const newCount = oldCount + 1;
+            const newAvg = Number(((oldAvg * oldCount + selectedReviewStars) / newCount).toFixed(1));
+            transaction.update(itemRef, {
+              ratingAvg: newAvg,
+              ratingCount: newCount
+            });
+          }
+
+          if (ownerSnap.exists()) {
+            const oData = ownerSnap.data();
+            const oldOCount = Number(oData.ratingCount || 0);
+            const oldOAvg = Number(oData.ratingAvg || 5.0);
+            const newOCount = oldOCount + 1;
+            const newOAvg = Number(((oldOAvg * oldOCount + selectedReviewStars) / newOCount).toFixed(1));
+            transaction.update(ownerRef, {
+              ratingAvg: newOAvg,
+              ratingCount: newOCount
+            });
+          }
+        });
+
+        closeModal("modal-review");
+        showToast(lang === "en" ? "Review published & booking completed!" : "Ulasan diterbitkan & sewaan selesai!");
+      } catch (err) {
+        handleFirestoreError(err, "Review failed");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. MODAL HELPERS, UNIFIED EVENT DELEGATION & INITIALIZATION
+    // -------------------------------------------------------------------------
+    function openInfoModal() {
+      document.getElementById("modal-info").classList.remove("hidden");
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) el.classList.add("hidden");
+    }
+
+    function renderAll() {
+      renderMarketplace();
+      renderOwnerDashboard();
+      renderRentalsView();
+      updateBadges();
+    }
+
+    // Centralized Click Delegation (handles all static & dynamically rendered buttons)
+    document.addEventListener("click", (e) => {
+      // Backdrop click closes modal
+      const backdropId = e.target?.getAttribute?.("data-modal-backdrop");
+      if (backdropId) {
+        closeModal(backdropId);
+        return;
+      }
+
+      const actionEl = e.target.closest("[data-action]");
+      if (!actionEl) return;
+
+      const action = actionEl.getAttribute("data-action");
+      const id = actionEl.getAttribute("data-id");
+
+      switch (action) {
+        case "switch-tab":
+          switchTab(actionEl.getAttribute("data-tab"));
+          break;
+        case "set-lang":
+          setLanguage(actionEl.getAttribute("data-lang"));
+          break;
+        case "open-auth":
+          openAuthModal(actionEl.getAttribute("data-mode") || "login");
+          break;
+        case "set-auth-mode":
+          setAuthMode(actionEl.getAttribute("data-mode") || "login");
+          break;
+        case "google-signin":
+          handleGoogleSignIn();
+          break;
+        case "sign-out":
+          handleSignOut();
+          break;
+        case "open-info":
+          openInfoModal();
+          break;
+        case "close-modal":
+          closeModal(actionEl.getAttribute("data-modal"));
+          break;
+        case "focus-search":
+          document.getElementById("search-input").focus();
+          break;
+        case "select-category":
+          selectCategory(actionEl.getAttribute("data-category"));
+          break;
+        case "reset-filters":
+          resetFilters();
+          break;
+        case "seed-demo":
+          seedDemoCatalog();
+          break;
+        case "open-booking":
+          openBookingModal(id);
+          break;
+        case "submit-booking":
+          submitBooking();
+          break;
+        case "open-add-item":
+          openAddItemModal();
+          break;
+        case "open-edit-item":
+          e.stopPropagation();
+          openEditItemModal(id);
+          break;
+        case "toggle-availability":
+          e.stopPropagation();
+          toggleItemAvailability(id);
+          break;
+        case "toggle-promoted":
+          e.stopPropagation();
+          toggleItemPromoted(id);
+          break;
+        case "toggle-owner-plan":
+          toggleOwnerPlan();
+          break;
+        case "prompt-delete-item":
+          promptDeleteItem();
+          break;
+        case "cancel-delete-item":
+          toggleDeleteConfirm(false);
+          break;
+        case "confirm-delete-item":
+          handleDeleteItem();
+          break;
+        case "booking-status":
+          updateBookingStatus(id, actionEl.getAttribute("data-status"));
+          break;
+        case "open-review":
+          openReviewModal(id);
+          break;
+        case "set-stars":
+          setReviewStars(actionEl.getAttribute("data-stars"));
+          break;
+      }
+    });
+
+    // Direct Form & Input Event Listeners
+    document.getElementById("form-auth").addEventListener("submit", handleEmailAuth);
+    document.getElementById("form-add-item").addEventListener("submit", handleAddItem);
+    document.getElementById("form-edit-item").addEventListener("submit", handleUpdateItem);
+    document.getElementById("form-review").addEventListener("submit", submitReview);
+
+    document.getElementById("search-input").addEventListener("input", renderMarketplace);
+    document.getElementById("filter-location").addEventListener("change", renderMarketplace);
+    document.getElementById("filter-sort").addEventListener("change", renderMarketplace);
+    document.getElementById("filter-start-date").addEventListener("change", handleFilterDateChange);
+    document.getElementById("filter-end-date").addEventListener("change", handleFilterDateChange);
+    document.getElementById("filter-hide-booked").addEventListener("change", renderMarketplace);
+    document.getElementById("filter-price").addEventListener("input", (e) => {
+      updatePriceLabel(e.target.value);
+      renderMarketplace();
+    });
+
+    document.getElementById("book-start-date").addEventListener("change", handleBookingDateChange);
+    document.getElementById("book-end-date").addEventListener("change", handleBookingDateChange);
+
+    document.getElementById("new-item-file").addEventListener("change", handleImageUpload);
+    document.getElementById("new-item-preset").addEventListener("change", (e) => previewPresetImage(e.target.value));
+
+    document.getElementById("edit-item-file").addEventListener("change", handleEditImageUpload);
+    document.getElementById("edit-item-preset").addEventListener("change", (e) => previewEditPresetImage(e.target.value));
+
+    // Expose all interactive functions cleanly to window
+    Object.assign(window, {
+      switchTab,
+      setLanguage,
+      toggleLanguage,
+      openAuthModal,
+      setAuthMode,
+      handleEmailAuth,
+      handleGoogleSignIn,
+      handleSignOut,
+      selectCategory,
+      updatePriceLabel,
+      handleFilterDateChange,
+      resetFilters,
+      renderMarketplace,
+      openBookingModal,
+      openItemDetail: openBookingModal,
+      handleBookingDateChange,
+      submitBooking,
+      openAddItemModal,
+      handleImageUpload,
+      previewPresetImage,
+      handleAddItem,
+      handleCreateItem: handleAddItem,
+      openEditItemModal,
+      handleEditImageUpload,
+      previewEditPresetImage,
+      handleUpdateItem,
+      toggleDeleteConfirm,
+      promptDeleteItem,
+      handleDeleteItem,
+      updateBookingStatus,
+      toggleItemAvailability,
+      toggleItemPromoted,
+      toggleOwnerPlan,
+      openReviewModal,
+      setReviewStars,
+      submitReview,
+      openInfoModal,
+      closeModal,
+      seedDemoCatalog
+    });
+
+    // Boot Application
+    const today = getTodayYMD();
+    document.getElementById("filter-start-date").min = today;
+    document.getElementById("filter-end-date").min = today;
+    setLanguage(lang);
+    startGlobalListeners();
+  </script>
+</body>
+</html>
